@@ -1,5 +1,17 @@
 # Release notes
 
+## Unreleased
+
+- Every operation has a typed input model and a typed output model (`typed/models.py`, needs `pydantic`). The
+  input models replace the hand-written validation, so some refusal messages are worded differently.
+- `info.json` now has an output schema for every operation and a description for every parameter.
+- Users and operations of the audit log search also accept text with commas between the values.
+- PowerShell error messages no longer carry terminal color codes.
+- Offline tests run the real connector against every recorded answer, on Python 3.9 and 3.12.
+- Live status: every operation, reads and writes, has now returned a recorded answer from Exchange Online. The
+  writes ran with the Exchange Administrator role on throwaway objects. This version's code has been run only
+  against those recordings, not against a tenant. The playbooks have not been run live.
+
 ## 1.1.0
 
 Typed operations for the common Exchange Online tasks, plus the free-form operation.

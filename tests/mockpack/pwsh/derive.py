@@ -54,7 +54,7 @@ def main():
         'WhenChanged': '1970-01-01T00:00:00Z'}], params={'rule': None})
     derive('get_quarantine_messages--ok-empty', 'ok-normal', [{
         'Identity': '00000000-0000-5000-8000-000000000002\\00000000-0000-5000-8000-000000000003',
-        'ReceivedTime': '1970-01-01T00:00:00Z', 'SenderAddress': 'user-bb000001@example.net', 'RecipientAddress': box,
+        'ReceivedTime': '1970-01-01T00:00:00Z', 'SenderAddress': 'user-bb000001@example.net', 'RecipientAddress': [box],
         'Subject': 'Invoice overdue', 'Type': 'Phish', 'Direction': 'Inbound', 'PolicyType': 'AntiPhishPolicy',
         'ReleaseStatus': 'NOTRELEASED', 'Expires': '1970-01-31T00:00:00Z'}])
     derive('get_connectors--ok-empty', 'ok-normal', [

@@ -130,8 +130,9 @@ def run_script(config, body, params=None, command=None):
         raise ConnectorError('Exchange Online command timed out after {} seconds'.format(settings['timeout']))
 
     if proc.returncode != 0:
-        # Vendor and module errors are passed through verbatim.
+        # Vendor and module errors are passed through as written, without PowerShell's color codes.
         message = (proc.stderr or '').strip() or (proc.stdout or '').strip() or 'exit code {}'.format(proc.returncode)
+        message = re.sub(r'\x1b\[[0-9;]*m', '', message)
         logger.error('Exchange Online PowerShell failed (exit {})'.format(proc.returncode))
         raise ConnectorError(message)
 

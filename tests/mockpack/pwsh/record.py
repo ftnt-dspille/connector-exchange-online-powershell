@@ -32,6 +32,8 @@ CASES = HERE / 'cases'
 
 
 def _stub_connector_core():
+    if 'connectors.core.connector' in sys.modules:
+        return  # one stub per process, so every module shares the same ConnectorError
     core = types.ModuleType('connectors.core.connector')
 
     class ConnectorError(Exception):

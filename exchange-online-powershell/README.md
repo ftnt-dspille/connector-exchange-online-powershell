@@ -144,36 +144,37 @@ Permissions are Exchange role groups, the same for every operation that uses the
   against a live tenant. Confirm it with `Get-ManagementRoleAssignment` in your tenant before you
   rely on it.
 - **live**: seen working in a live run with the Global Reader directory role (Option A above). Writes were
-  not run live, so their rows stay inferred.
+  run live with the Exchange Administrator directory role, on throwaway objects. That role is broader than
+  the role group named in the row, so the role group itself stays inferred.
 
 | Operation | Cmdlets | Access | Exchange role group (basis: inferred) | Run live with Global Reader |
 |---|---|---|---|---|
 | `get_mailbox` | Get-EXOMailbox | read | View-Only Recipients | yes |
 | `get_mailbox_statistics` | Get-EXOMailboxStatistics | read | View-Only Recipients | yes |
 | `get_mailbox_permissions` | Get-EXOMailboxPermission, Get-EXORecipientPermission, Get-Mailbox | read | View-Only Recipients | yes |
-| `add_mailbox_permission` | Add-MailboxPermission, Add-RecipientPermission, Set-Mailbox | write | Recipient Management | not run (write) |
-| `remove_mailbox_permission` | Remove-MailboxPermission, Remove-RecipientPermission, Set-Mailbox | write | Recipient Management | not run (write) |
+| `add_mailbox_permission` | Add-MailboxPermission, Add-RecipientPermission, Set-Mailbox | write | Recipient Management | no: a write; run live with Exchange Administrator |
+| `remove_mailbox_permission` | Remove-MailboxPermission, Remove-RecipientPermission, Set-Mailbox | write | Recipient Management | no: a write; run live with Exchange Administrator |
 | `get_mailbox_forwarding` | Get-EXOMailbox | read | View-Only Recipients | yes |
-| `clear_mailbox_forwarding` | Set-Mailbox | write | Recipient Management | not run (write) |
+| `clear_mailbox_forwarding` | Set-Mailbox | write | Recipient Management | no: a write; run live with Exchange Administrator |
 | `get_inbox_rules` | Get-InboxRule | read | Mail Recipients | yes |
-| `disable_inbox_rule` | Disable-InboxRule | write | Mail Recipients | not run (write) |
-| `remove_inbox_rule` | Remove-InboxRule | destructive | Mail Recipients | not run (write) |
+| `disable_inbox_rule` | Disable-InboxRule | write | Mail Recipients | no: a write; run live with Exchange Administrator |
+| `remove_inbox_rule` | Remove-InboxRule | destructive | Mail Recipients | no: a write; run live with Exchange Administrator |
 | `get_transport_rules` | Get-TransportRule | read | View-Only Configuration | yes |
-| `set_transport_rule_state` | Enable-TransportRule, Disable-TransportRule | write | Transport Rules (or Organization Management) | not run (write) |
+| `set_transport_rule_state` | Enable-TransportRule, Disable-TransportRule | write | Transport Rules (or Organization Management) | no: a write; run live with Exchange Administrator |
 | `get_message_trace` | Get-MessageTraceV2 | read | Message Tracking | yes |
 | `get_quarantine_messages` | Get-QuarantineMessage | read | Quarantine | yes |
-| `release_quarantine_message` | Release-QuarantineMessage | write | Quarantine | not run (write) |
-| `delete_quarantine_message` | Delete-QuarantineMessage | destructive | Quarantine | not run (write) |
+| `release_quarantine_message` | Release-QuarantineMessage | write | Quarantine | no: a write; run live with Exchange Administrator |
+| `delete_quarantine_message` | Delete-QuarantineMessage | destructive | Quarantine | no: a write; run live with Exchange Administrator |
 | `get_distribution_groups` | Get-DistributionGroup | read | View-Only Recipients | yes |
 | `get_distribution_group_members` | Get-DistributionGroupMember | read | View-Only Recipients | yes |
-| `add_distribution_group_member` | Add-DistributionGroupMember | write | Distribution Groups | not run (write) |
-| `remove_distribution_group_member` | Remove-DistributionGroupMember | write | Distribution Groups | not run (write) |
-| `set_litigation_hold` | Set-Mailbox (LitigationHoldEnabled) | write | Recipient Management | not run (write) |
+| `add_distribution_group_member` | Add-DistributionGroupMember | write | Distribution Groups | no: a write; run live with Exchange Administrator |
+| `remove_distribution_group_member` | Remove-DistributionGroupMember | write | Distribution Groups | no: a write; run live with Exchange Administrator |
+| `set_litigation_hold` | Set-Mailbox (LitigationHoldEnabled) | write | Recipient Management | no: a write; run live with Exchange Administrator |
 | `search_unified_audit_log` | Search-UnifiedAuditLog | read | View-Only Audit Logs | no: the cmdlet is not available to Global Reader ("is not recognized as a name of a cmdlet"); needs View-Only Audit Logs or an audit role |
 | `get_mailbox_audit_status` | Get-EXOMailbox | read | View-Only Recipients | yes |
 | `get_tenant_block_list` | Get-TenantAllowBlockListItems | read | Security Reader (or View-Only Organization Management) | yes |
-| `block_sender` | Get-TenantAllowBlockListItems, New-TenantAllowBlockListItems | write | Organization Management (or Security Administrator) | not run (write) |
-| `unblock_sender` | Get-TenantAllowBlockListItems, Remove-TenantAllowBlockListItems | destructive | Organization Management (or Security Administrator) | not run (write) |
+| `block_sender` | Get-TenantAllowBlockListItems, New-TenantAllowBlockListItems | write | Organization Management (or Security Administrator) | no: a write; run live with Exchange Administrator |
+| `unblock_sender` | Get-TenantAllowBlockListItems, Remove-TenantAllowBlockListItems | destructive | Organization Management (or Security Administrator) | no: a write; run live with Exchange Administrator |
 | `get_accepted_domains` | Get-AcceptedDomain | read | View-Only Configuration | yes |
 | `get_connectors` | Get-InboundConnector, Get-OutboundConnector | read | View-Only Configuration | yes |
 | healthcheck | Get-AcceptedDomain | read | View-Only Configuration | yes |
@@ -251,11 +252,14 @@ domain, date, enum, length).
 ## Offline testing with a fake pwsh
 
 `tests/mockpack/pwsh/` holds recorded fixtures and a fake `pwsh` that answers from them, so every operation can run
-with no tenant. See `docs/MOCKS.md` in the shelf package for how to use it and how the fixtures were recorded.
+with no tenant. `python -m pytest` at the repository root runs the real connector against every recorded answer, and
+GitHub runs the same tests on every push.
 
 ## Files
 
 - `connector.py`, `operations.py`: typed operations and the operation table.
+- `typed/models.py`: the input and output model of every operation. Inputs are validated by these models, and the
+  parameter descriptions and output schemas in `info.json` come from them (`python tools/sync_info.py`).
 - `runner.py`: builds the fixed PowerShell script, checks settings, runs `pwsh` with an argument list (no shell).
 - `execute_powershell_command.py`: the free-form operation.
 - `playbooks/playbooks.yaml`: sample playbook source (build with fsrpb).

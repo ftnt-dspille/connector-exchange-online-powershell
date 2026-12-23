@@ -1,1 +1,1 @@
-# Add Python Dependencies
+pydantic>=2
