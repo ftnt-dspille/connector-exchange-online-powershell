@@ -1,0 +1,20 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "expirationDays": 1,
+      "sender": "user-815e4b13@example.com"
+    },
+    "script_contains": "$existing = @(Get-TenantAllowBlockListItems -ListType Sender | Where-Object { $_.Value -eq $p.sender })"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "block_sender",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"changed\":true,\"status\":\"blocked\",\"entries\":[{\"Identity\":\"RgAAAAALoJ3oCQk0R7QwQ5FPSbRSBwDDrZlPD5dMTp8A_goaNSsFAAAAAAEVAADDrZlPD5dMTp8A_goaNSsFAAABPH5lAAAA0\",\"Value\":\"user-815e4b13@example.com\",\"Action\":\"Block\",\"ExpirationDate\":\"1970-01-01T15:50:14Z\"}]}]\n"
+  }
+}

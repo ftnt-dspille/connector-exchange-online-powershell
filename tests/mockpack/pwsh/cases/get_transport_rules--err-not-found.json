@@ -1,0 +1,19 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "rule": "No such mail flow rule"
+    },
+    "script_contains": "if ($p.rule) { Get-TransportRule -Identity $p.rule -ErrorAction Stop | Select-Object Name, Identity, State, Priority, Mode, Comments, WhenChanged }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_transport_rules",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mGet-TransportRule: \u001b[31;1m||The operation couldn't be performed because object 'No such mail flow rule'\u001b[0m\n\u001b[31;1m\u001b[31;1mcouldn't be found on 'CH8PR03A06DC003.NAMPR03A006.PROD.OUTLOOK.COM'.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

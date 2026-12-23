@@ -1,0 +1,20 @@
+{
+  "case": "ok-disable",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "enabled": false,
+      "rule": "mockpack-throwaway-rule"
+    },
+    "script_contains": "if ($p.enabled) { Enable-TransportRule -Identity $p.rule -Confirm:$false | Out-Null }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "set_transport_rule_state",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"mockpack-throwaway-rule\",\"Identity\":\"mockpack-throwaway-rule\",\"State\":\"Disabled\",\"Priority\":1,\"Mode\":\"Enforce\",\"Comments\":null,\"WhenChanged\":\"1970-01-01T11:18:32-06:00\"}]\n"
+  }
+}

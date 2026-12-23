@@ -1,0 +1,19 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "no.such.mailbox.example"
+    },
+    "script_contains": "Set-Mailbox -Identity $p.identity -ForwardingAddress $null -ForwardingSmtpAddress $null -DeliverToMailboxAndForward $false"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "clear_mailbox_forwarding",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mSet-Mailbox: \u001b[31;1m||The operation couldn't be performed because object 'no.such.mailbox.example'\u001b[0m\n\u001b[31;1m\u001b[31;1mcouldn't be found on 'EXAMPLEDC001.EXAMPLE001.PROD.OUTLOOK.COM'.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

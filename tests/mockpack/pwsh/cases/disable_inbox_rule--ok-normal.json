@@ -1,0 +1,20 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-e99be4b7@example.com",
+      "rule": "mockpack-throwaway-inbox"
+    },
+    "script_contains": "Disable-InboxRule -Identity $p.rule -Mailbox $p.identity -Confirm:$false | Out-Null"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "disable_inbox_rule",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"mockpack-throwaway-inbox\",\"Identity\":\"NAMPR03A006.PROD.OUTLOOK.COM/Microsoft Exchange Hosted Organizations/tc4a8f665.example.com/4a0484d8-62b1-50cc-b78c-06caea72370f\\\\5967579641559384065\",\"Enabled\":false,\"Priority\":1,\"Description\":\"If the message:\\r\\n\\tthe message includes specific words in the subject 'mockpack-throwaway'\\r\\nTake the following actions:\\r\\n\\tmark the message as Read\\r\\n\",\"ForwardTo\":null,\"ForwardAsAttachmentTo\":null,\"RedirectTo\":null,\"DeleteMessage\":false,\"MoveToFolder\":null,\"MarkAsRead\":true,\"From\":null,\"SubjectContainsWords\":[\"mockpack-throwaway\"]}]\n"
+  }
+}

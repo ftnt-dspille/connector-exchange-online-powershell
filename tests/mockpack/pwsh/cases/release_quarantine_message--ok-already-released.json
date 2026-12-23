@@ -1,0 +1,19 @@
+{
+  "case": "ok-already-released",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "c9c1ea5d-41b5-5551-92b7-9c6f0ff3cae3\\6b4826af-83db-5631-a6cd-eb73ae58a207"
+    },
+    "script_contains": "Release-QuarantineMessage -Identity $p.identity -ReleaseToAll -Confirm:$false | Out-Null"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "release_quarantine_message",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Identity\":\"c9c1ea5d-41b5-5551-92b7-9c6f0ff3cae3\\\\6b4826af-83db-5631-a6cd-eb73ae58a207\",\"ReceivedTime\":\"1970-01-01T11:19:31.7603478-06:00\",\"SenderAddress\":\"user-5c23d7ce@example.com\",\"RecipientAddress\":[\"user-5c23d7ce@example.com\"],\"Subject\":\"mockpack-throwaway-quarantine 2\",\"Type\":\"Transport rule\",\"Direction\":\"Outbound\",\"PolicyType\":\"ExchangeTransportRule\",\"ReleaseStatus\":\"RELEASED\",\"Expires\":\"1970-01-01T11:19:31.7603478-06:00\"}]\n"
+  }
+}

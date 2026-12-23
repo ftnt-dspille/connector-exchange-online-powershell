@@ -1,0 +1,20 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-e99be4b7@example.com",
+      "rule": "mockpack-throwaway-inbox"
+    },
+    "script_contains": "$before = @(Get-InboxRule -Mailbox $p.identity -IncludeHidden | Where-Object { $_.Name -eq $p.rule -or $_.Identity -eq $p.rule })"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "remove_inbox_rule",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"removed\":true,\"rulesMatchedBefore\":1,\"rulesMatchedAfter\":0}]\n"
+  }
+}

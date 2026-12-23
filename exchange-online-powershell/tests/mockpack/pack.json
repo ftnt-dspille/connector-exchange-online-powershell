@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "name": "exchange-online-powershell",
+  "version": "0.1.0",
+  "title": "Exchange Online PowerShell (derived REST contract)",
+  "vendor": "Microsoft",
+  "product": "Exchange Online PowerShell",
+  "connector": "exchange-online-powershell",
+  "operations": [
+    "execute_powershell_command"
+  ],
+  "data_class": "tenant",
+  "api_version": "adminapi/beta",
+  "recorded_at": null,
+  "hosts": {
+    "exo": "https://outlook.office365.com"
+  },
+  "match": {
+    "query": "relaxed"
+  }
+}

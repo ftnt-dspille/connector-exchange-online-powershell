@@ -1,0 +1,19 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "domain": null
+    },
+    "script_contains": "if ($p.domain) { Get-AcceptedDomain -Identity $p.domain -ErrorAction Stop | Select-Object Name, DomainName, DomainType, Default }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_accepted_domains",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"tc4a8f665.example.com\",\"DomainName\":\"tc4a8f665.example.com\",\"DomainType\":\"Authoritative\",\"Default\":true}]\n"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "group": "No such group",
+      "member": "user-b67fd928@example.com"
+    },
+    "script_contains": "Remove-DistributionGroupMember -Identity $p.group -Member $p.member -Confirm:$false | Out-Null"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "remove_distribution_group_member",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mRemove-DistributionGroupMember: \u001b[31;1m||The operation couldn't be performed because object 'No such group' couldn't\u001b[0m\n\u001b[31;1m\u001b[31;1mbe found on 'EXAMPLEDC001.EXAMPLE001.PROD.OUTLOOK.COM'.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "group": "No such group",
+      "resultSize": 50
+    },
+    "script_contains": "if ($p.group) { Get-DistributionGroup -Identity $p.group -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, GroupType, ManagedBy, Identity, MemberJoinRestriction }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_distribution_groups",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mGet-DistributionGroup: \u001b[31;1m||The operation couldn't be performed because object 'No such group' couldn't\u001b[0m\n\u001b[31;1m\u001b[31;1mbe found on 'EXAMPLEDC001.EXAMPLE001.PROD.OUTLOOK.COM'.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

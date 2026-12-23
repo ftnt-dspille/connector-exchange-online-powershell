@@ -1,0 +1,20 @@
+{
+  "case": "ok-forwarding",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "forwarding.user-e99be4b7@example.com",
+      "includeHidden": false
+    },
+    "script_contains": "Get-InboxRule -Mailbox $p.identity -IncludeHidden:$p.includeHidden | Select-Object Name, Identity, Enabled, Priority, Description, ForwardTo, ForwardAsAttachmentTo, RedirectTo, DeleteMessage, MoveToFolder, MarkAsRead, From, SubjectContainsWords"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_inbox_rules",
+  "provenance": "derived",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"fwd-all\",\"Identity\":\"00000000-0000-5000-8000-000000000001\\\\1\",\"Enabled\":true,\"Priority\":1,\"Description\":\"If the message: Apply to all messages. Do the following: forward the message to drop@mail-sink.example.net.\",\"ForwardTo\":[\"\\\"drop@mail-sink.example.net\\\" [SMTP:drop@mail-sink.example.net]\"],\"ForwardAsAttachmentTo\":null,\"RedirectTo\":null,\"DeleteMessage\":false,\"MoveToFolder\":null,\"MarkAsRead\":false,\"From\":null,\"SubjectContainsWords\":null}]\n"
+  }
+}

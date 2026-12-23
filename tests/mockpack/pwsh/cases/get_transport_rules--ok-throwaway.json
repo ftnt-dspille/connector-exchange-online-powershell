@@ -1,0 +1,19 @@
+{
+  "case": "ok-throwaway",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "rule": null
+    },
+    "script_contains": "if ($p.rule) { Get-TransportRule -Identity $p.rule -ErrorAction Stop | Select-Object Name, Identity, State, Priority, Mode, Comments, WhenChanged }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_transport_rules",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"mockpack-throwaway-rule\",\"Identity\":\"mockpack-throwaway-rule\",\"State\":\"Disabled\",\"Priority\":0,\"Mode\":\"Enforce\",\"Comments\":null,\"WhenChanged\":\"1970-01-01T11:06:45-06:00\"}]\n"
+  }
+}

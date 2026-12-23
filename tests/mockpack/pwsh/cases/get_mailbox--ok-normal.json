@@ -1,0 +1,20 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-e99be4b7@example.com",
+      "resultSize": 50
+    },
+    "script_contains": "if ($p.identity) { Get-EXOMailbox -Identity $p.identity -Properties ExchangeGuid, ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward, LitigationHoldEnabled, LitigationHoldDuration, LitigationHoldDate, AuditEnabled, AuditLogAgeLimit, AuditAdmin, AuditDelegate, AuditOwner, WhenCreated -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, RecipientTypeDetails, ExchangeGuid, ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward, LitigationHoldEnabled, AuditEnabled, WhenCreated }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"DisplayName\":\"Person A\",\"PrimarySmtpAddress\":\"user-e99be4b7@example.com\",\"RecipientTypeDetails\":\"UserMailbox\",\"ExchangeGuid\":\"716cacfd-a5b4-5423-a4a8-0251d63d8712\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":null,\"DeliverToMailboxAndForward\":false,\"LitigationHoldEnabled\":false,\"AuditEnabled\":true,\"WhenCreated\":\"1970-01-01T10:44:02-06:00\"}]\n"
+  }
+}

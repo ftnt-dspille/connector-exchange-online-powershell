@@ -1,0 +1,19 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-e99be4b7@example.com"
+    },
+    "script_contains": "Get-EXOMailbox -Identity $p.identity -Properties AuditEnabled, AuditLogAgeLimit, AuditAdmin, AuditDelegate, AuditOwner -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, AuditEnabled, AuditLogAgeLimit, AuditAdmin, AuditDelegate, AuditOwner"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox_audit_status",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"DisplayName\":\"Person A\",\"PrimarySmtpAddress\":\"user-e99be4b7@example.com\",\"AuditEnabled\":true,\"AuditLogAgeLimit\":\"90.00:00:00\",\"AuditAdmin\":[\"Update\",\"MoveToDeletedItems\",\"SoftDelete\",\"HardDelete\",\"SendAs\",\"SendOnBehalf\",\"Create\",\"UpdateFolderPermissions\",\"UpdateInboxRules\",\"UpdateCalendarDelegation\",\"ApplyRecord\",\"MailItemsAccessed\",\"Send\"],\"AuditDelegate\":[\"Update\",\"MoveToDeletedItems\",\"SoftDelete\",\"HardDelete\",\"SendAs\",\"SendOnBehalf\",\"Create\",\"UpdateFolderPermissions\",\"UpdateInboxRules\",\"ApplyRecord\",\"MailItemsAccessed\"],\"AuditOwner\":[\"Update\",\"MoveToDeletedItems\",\"SoftDelete\",\"HardDelete\",\"Create\",\"UpdateFolderPermissions\",\"UpdateInboxRules\",\"UpdateCalendarDelegation\",\"ApplyRecord\",\"MailItemsAccessed\",\"Send\"]}]\n"
+  }
+}

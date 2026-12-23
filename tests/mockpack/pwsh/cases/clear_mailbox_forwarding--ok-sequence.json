@@ -1,0 +1,19 @@
+{
+  "case": "ok-sequence",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-5c23d7ce@example.com"
+    },
+    "script_contains": "Set-Mailbox -Identity $p.identity -ForwardingAddress $null -ForwardingSmtpAddress $null -DeliverToMailboxAndForward $false"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "clear_mailbox_forwarding",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"DisplayName\":\"person-example-6\",\"PrimarySmtpAddress\":\"user-5c23d7ce@example.com\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":null,\"DeliverToMailboxAndForward\":false}]\n"
+  }
+}

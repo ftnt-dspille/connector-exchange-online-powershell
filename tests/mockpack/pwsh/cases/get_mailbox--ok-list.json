@@ -1,0 +1,20 @@
+{
+  "case": "ok-list",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": null,
+      "resultSize": 5
+    },
+    "script_contains": "if ($p.identity) { Get-EXOMailbox -Identity $p.identity -Properties ExchangeGuid, ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward, LitigationHoldEnabled, LitigationHoldDuration, LitigationHoldDate, AuditEnabled, AuditLogAgeLimit, AuditAdmin, AuditDelegate, AuditOwner, WhenCreated -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, RecipientTypeDetails, ExchangeGuid, ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward, LitigationHoldEnabled, AuditEnabled, WhenCreated }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"DisplayName\":\"Person B\",\"PrimarySmtpAddress\":\"user-ec42b029@example.com\",\"RecipientTypeDetails\":\"UserMailbox\",\"ExchangeGuid\":\"bd1ddef2-428c-54cd-a435-fd72017a02c5\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":null,\"DeliverToMailboxAndForward\":false,\"LitigationHoldEnabled\":false,\"AuditEnabled\":true,\"WhenCreated\":\"1970-01-01T10:44:23-06:00\"},{\"DisplayName\":\"Person A\",\"PrimarySmtpAddress\":\"user-e99be4b7@example.com\",\"RecipientTypeDetails\":\"UserMailbox\",\"ExchangeGuid\":\"716cacfd-a5b4-5423-a4a8-0251d63d8712\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":null,\"DeliverToMailboxAndForward\":false,\"LitigationHoldEnabled\":false,\"AuditEnabled\":true,\"WhenCreated\":\"1970-01-01T10:44:02-06:00\"},{\"DisplayName\":\"Discovery Search Mailbox\",\"PrimarySmtpAddress\":\"DiscoverySearchMailbox{6ec349ff-272e-55ca-ae95-dba59e2ff516}@tc4a8f665.example.com\",\"RecipientTypeDetails\":\"DiscoveryMailbox\",\"ExchangeGuid\":\"9caf79d5-d220-5340-8864-1003ca257dc4\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":null,\"DeliverToMailboxAndForward\":false,\"LitigationHoldEnabled\":false,\"AuditEnabled\":false,\"WhenCreated\":\"1970-01-01T09:36:33-06:00\"},{\"DisplayName\":\"Admin User\",\"PrimarySmtpAddress\":\"user-790d920f@example.com\",\"RecipientTypeDetails\":\"UserMailbox\",\"ExchangeGuid\":\"6173f3d4-6a0e-5afb-962c-c3f8e6e0fe3d\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":null,\"DeliverToMailboxAndForward\":false,\"LitigationHoldEnabled\":false,\"AuditEnabled\":true,\"WhenCreated\":\"1970-01-01T19:53:51-06:00\"},{\"DisplayName\":\"Person D\",\"PrimarySmtpAddress\":\"user-cae159c8@example.com\",\"RecipientTypeDetails\":\"UserMailbox\",\"ExchangeGuid\":\"6a419f28-1ee5-5c4c-bf22-d612648a1344\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":null,\"DeliverToMailboxAndForward\":false,\"LitigationHoldEnabled\":false,\"AuditEnabled\":true,\"WhenCreated\":\"1970-01-01T11:13:49-06:00\"}]\n"
+  }
+}

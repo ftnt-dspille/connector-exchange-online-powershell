@@ -1,0 +1,921 @@
+# Source of truth for the sample playbook collection shipped with the Exchange Online PowerShell
+# connector. Build playbooks/playbooks.json from this file:
+#   fsrpb compile playbooks/playbooks.yaml -o playbooks/playbooks.json
+#
+# Every playbook is a use case: it chains connector operations, reads the mailbox or tenant state
+# back after each change, and ends with a plain-language "summary" variable. Destructive steps sit
+# behind an analyst gate (manual_input). Each refusal path stops with a summary that says why.
+# Operation results are {count, items} for list operations and one object for single-object ones.
+# Write operations include readBack in their result.
+
+collection: Sample - Exchange Online - 1.1.0
+description: >-
+  Use-case playbooks for the Exchange Online PowerShell connector. They cover business email
+  compromise response on one mailbox (hold, forwarding, inbox rules), tracing a message and
+  releasing or deleting it from quarantine, auditing and removing mailbox permissions, enabling or
+  disabling a mail flow rule with a read-back, searching the unified audit log for a user, blocking
+  or unblocking a sender on the tenant list, and managing distribution group members.
+visible: true
+
+playbooks:
+
+  # ---------------------------------------------------------------------------
+  # Respond
+  # ---------------------------------------------------------------------------
+
+  - name: "Exchange: BEC response on one mailbox"
+    description: "Problem: a mailbox looks compromised (forwarding to an outside address, or a rule that hides or forwards mail). This playbook reads the mailbox first, asks an analyst to approve, places a litigation hold so evidence survives, clears forwarding, disables or removes one named inbox rule, then reads the forwarding and rules back. Refusals: the mailbox is not found, or the analyst does not approve (the playbook then only reports the state it read)."
+    tag: "#Exchange Online"
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: "Exchange: BEC response on one mailbox"
+        requires_record: false
+        inputVariables:
+          - {name: identity, label: "Mailbox (email address)", formType: text}
+          - {name: rule, label: "Suspicious inbox rule name (optional)", formType: text}
+          - {name: rule_action, label: "Rule action", formType: text}
+          - {name: hold_days, label: "Litigation hold days (optional, blank = no end)", formType: text}
+        next: Prepare
+
+      - name: Prepare
+        type: set_variable
+        vars:
+          identity: "{{ vars.input.params.identity | trim }}"
+          rule: "{{ (vars.input.params.rule or '') | trim }}"
+          rule_action: "{{ (vars.input.params.rule_action or 'disable') | trim | lower }}"
+          hold_days: "{{ vars.input.params.hold_days or '' }}"
+        next: Read Mailbox
+
+      - name: Read Mailbox
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_mailbox
+        params:
+          identity: "{{ vars.identity }}"
+        ignore_errors: true
+        next: Mailbox Found
+
+      - name: Mailbox Found
+        type: decision
+        conditions:
+          - display: mailbox found
+            when: "{{ (vars.steps.Read_Mailbox.data.count | default(0)) > 0 }}"
+            next: Read Before
+        default: Report Not Found
+
+      - name: Read Before
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_mailbox_forwarding
+        params:
+          identity: "{{ vars.identity }}"
+        ignore_errors: true
+        next: Read Rules Before
+
+      - name: Read Rules Before
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_inbox_rules
+        params:
+          identity: "{{ vars.identity }}"
+          include_hidden: true
+        ignore_errors: true
+        next: Approve Response
+
+      - name: Approve Response
+        type: manual_input
+        title: "Approve BEC response on {{ vars.identity }}?"
+        description: "Forwarding and inbox rules were read before any change (see the summary of the read steps). Approving places a litigation hold, clears any forwarding and changes the named inbox rule, if one was given."
+        options:
+          - display: Approve
+            primary: true
+            next: Place Hold
+          - display: Cancel
+            next: Report Declined
+
+      - name: Place Hold
+        type: connector
+        connector: exchange-online-powershell
+        operation: set_litigation_hold
+        params:
+          identity: "{{ vars.identity }}"
+          enabled: true
+          duration_days: "{{ vars.hold_days if vars.hold_days else none }}"
+        ignore_errors: true
+        next: Clear Forwarding
+
+      - name: Clear Forwarding
+        type: connector
+        connector: exchange-online-powershell
+        operation: clear_mailbox_forwarding
+        params:
+          identity: "{{ vars.identity }}"
+        ignore_errors: true
+        next: Rule Needed
+
+      - name: Rule Needed
+        type: decision
+        conditions:
+          - display: a rule was named
+            when: "{{ vars.rule | length > 0 }}"
+            next: Rule Action
+        default: Read After
+
+      - name: Rule Action
+        type: decision
+        conditions:
+          - display: remove the rule
+            when: "{{ vars.rule_action == 'remove' }}"
+            next: Remove Rule
+        default: Disable Rule
+
+      - name: Disable Rule
+        type: connector
+        connector: exchange-online-powershell
+        operation: disable_inbox_rule
+        params:
+          identity: "{{ vars.identity }}"
+          rule: "{{ vars.rule }}"
+        ignore_errors: true
+        next: Read After
+
+      - name: Remove Rule
+        type: connector
+        connector: exchange-online-powershell
+        operation: remove_inbox_rule
+        params:
+          identity: "{{ vars.identity }}"
+          rule: "{{ vars.rule }}"
+        ignore_errors: true
+        next: Read After
+
+      - name: Read After
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_mailbox_forwarding
+        params:
+          identity: "{{ vars.identity }}"
+        ignore_errors: true
+        next: Read Rules After
+
+      - name: Read Rules After
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_inbox_rules
+        params:
+          identity: "{{ vars.identity }}"
+          include_hidden: true
+        ignore_errors: true
+        next: Summarize
+
+      - name: Summarize
+        type: set_variable
+        vars:
+          summary: |
+            BEC response on {{ vars.identity }}.
+            Forwarding before: {{ vars.steps.Read_Before.data.items | default([]) | length }} record(s) read; after the change it reads: {{ vars.steps.Read_After.data.items | default([]) | length }} record(s).
+            Inbox rules before: {{ vars.steps.Read_Rules_Before.data.count | default('not read') }}; after: {{ vars.steps.Read_Rules_After.data.count | default('not read') }}.
+            Litigation hold: {{ 'placed' if vars.steps.Place_Hold.data is defined and vars.steps.Place_Hold.data is not none else 'NOT placed, check the step error' }}.
+            Rule action: {{ (vars.rule_action ~ ' on rule ' ~ vars.rule) if vars.rule | length > 0 else 'none (no rule was named)' }}.
+            Check the Exchange admin center for the mailbox before you close the incident.
+        next: End
+
+      - name: Report Not Found
+        type: set_variable
+        vars:
+          summary: "No change made. Mailbox {{ vars.identity }} was not found in the tenant. Check the address and run again."
+        next: End
+
+      - name: Report Declined
+        type: set_variable
+        vars:
+          summary: "No change made to {{ vars.identity }}. The analyst declined the BEC response."
+        next: End
+
+      - name: End
+        type: end
+
+  # ---------------------------------------------------------------------------
+  # Mail: trace and quarantine
+  # ---------------------------------------------------------------------------
+
+  - name: "Exchange: Trace a message and act on quarantine"
+    description: "Problem: a user reports a message that never arrived, or a sender is reported as phishing. This playbook runs a message trace for the sender and recipient over the last two days, lists the matching quarantined messages, then releases or deletes the quarantined copy the analyst chooses. Refusals: no sender or recipient given, nothing in the trace or quarantine, or the analyst declines the action."
+    tag: "#Exchange Online"
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: "Exchange: Trace a message and act on quarantine"
+        requires_record: false
+        inputVariables:
+          - {name: sender, label: "Sender address", formType: text}
+          - {name: recipient, label: "Recipient address", formType: text}
+          - {name: quarantine_action, label: "Quarantine action: none, release or delete", formType: text}
+        next: Prepare
+
+      - name: Prepare
+        type: set_variable
+        vars:
+          sender: "{{ (vars.input.params.sender or '') | trim }}"
+          recipient: "{{ (vars.input.params.recipient or '') | trim }}"
+          quarantine_action: "{{ (vars.input.params.quarantine_action or 'none') | trim | lower }}"
+        next: Have Address
+
+      - name: Have Address
+        type: decision
+        conditions:
+          - display: sender or recipient given
+            when: "{{ (vars.sender | length + vars.recipient | length) > 0 }}"
+            next: Trace
+        default: Report No Address
+
+      - name: Trace
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_message_trace
+        params:
+          sender: "{{ vars.sender if vars.sender else none }}"
+          recipient: "{{ vars.recipient if vars.recipient else none }}"
+          result_size: 100
+        ignore_errors: true
+        next: Quarantine
+
+      - name: Quarantine
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_quarantine_messages
+        params:
+          sender: "{{ vars.sender if vars.sender else none }}"
+          recipient: "{{ vars.recipient if vars.recipient else none }}"
+          result_size: 50
+        ignore_errors: true
+        next: Quarantined Any
+
+      - name: Quarantined Any
+        type: decision
+        conditions:
+          - display: quarantine has messages
+            when: "{{ (vars.steps.Quarantine.data.count | default(0)) > 0 }}"
+            next: Action Wanted
+        default: Summarize Trace
+
+      - name: Action Wanted
+        type: decision
+        conditions:
+          - display: release
+            when: "{{ vars.quarantine_action == 'release' or vars.quarantine_action == 'delete' }}"
+            next: Approve Action
+        default: Summarize Trace
+
+      - name: Approve Action
+        type: manual_input
+        title: "{{ vars.quarantine_action | capitalize }} {{ vars.steps.Quarantine.data.count }} quarantined message(s)?"
+        description: "The first quarantined message is the one acted on. Release sends it to all its recipients; delete removes it for good."
+        options:
+          - display: Approve
+            primary: true
+            next: Pick Action
+          - display: Cancel
+            next: Report Declined
+
+      - name: Pick Action
+        type: decision
+        conditions:
+          - display: delete it
+            when: "{{ vars.quarantine_action == 'delete' }}"
+            next: Delete Quarantined
+        default: Release Quarantined
+
+      - name: Release Quarantined
+        type: connector
+        connector: exchange-online-powershell
+        operation: release_quarantine_message
+        params:
+          identity: "{{ vars.steps.Quarantine.data.items[0].Identity }}"
+        ignore_errors: true
+        next: Summarize Trace
+
+      - name: Delete Quarantined
+        type: connector
+        connector: exchange-online-powershell
+        operation: delete_quarantine_message
+        params:
+          identity: "{{ vars.steps.Quarantine.data.items[0].Identity }}"
+        ignore_errors: true
+        next: Summarize Trace
+
+      - name: Summarize Trace
+        type: set_variable
+        vars:
+          summary: |
+            Message trace for sender {{ vars.sender or 'any' }} to recipient {{ vars.recipient or 'any' }} (last 2 days): {{ vars.steps.Trace.data.count | default('not read') }} event(s).
+            Quarantined: {{ vars.steps.Quarantine.data.count | default('not read') }} message(s).
+            Action: {{ vars.quarantine_action if vars.quarantine_action in ['release', 'delete'] and vars.steps.Quarantine.data.count | default(0) > 0 else 'none' }}.
+            Read the released or deleted message's status in the Microsoft Defender portal (Email and collaboration, Review, Quarantine) before you close the case.
+        next: End
+
+      - name: Report No Address
+        type: set_variable
+        vars:
+          summary: "No trace run. Give a sender address, a recipient address or both."
+        next: End
+
+      - name: Report Declined
+        type: set_variable
+        vars:
+          summary: "No quarantine action taken. The analyst declined."
+        next: End
+
+      - name: End
+        type: end
+
+  # ---------------------------------------------------------------------------
+  # Permissions
+  # ---------------------------------------------------------------------------
+
+  - name: "Exchange: Audit and remove a mailbox permission"
+    description: "Problem: a shared or user mailbox has a Full Access, Send As or Send on Behalf grant that should not exist. This playbook reads the grants on the mailbox, adds a grant for a trustee only when the analyst asks to add one (for a check), and removes the named trustee's grant after approval. It reads the grants back after each change. Refusals: mailbox not found, no permission named to remove, nothing to remove."
+    tag: "#Exchange Online"
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: "Exchange: Audit and remove a mailbox permission"
+        requires_record: false
+        inputVariables:
+          - {name: identity, label: "Mailbox (email address)", formType: text}
+          - {name: trustee, label: "Trustee to remove (email address)", formType: text}
+          - {name: permission, label: "Permission: FullAccess, SendAs or SendOnBehalf", formType: text}
+          - {name: action, label: "Action: remove (default) or add (for a check)", formType: text}
+        next: Prepare
+
+      - name: Prepare
+        type: set_variable
+        vars:
+          identity: "{{ vars.input.params.identity | trim }}"
+          trustee: "{{ (vars.input.params.trustee or '') | trim }}"
+          permission: "{{ (vars.input.params.permission or 'FullAccess') | trim }}"
+          action: "{{ (vars.input.params.action or 'remove') | trim | lower }}"
+          change_text: "none"
+        next: Read Grants
+
+      - name: Read Grants
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_mailbox_permissions
+        params:
+          identity: "{{ vars.identity }}"
+        ignore_errors: true
+        next: Grants Read
+
+      - name: Grants Read
+        type: decision
+        conditions:
+          - display: grants were read
+            when: "{{ vars.steps.Read_Grants.data is defined and vars.steps.Read_Grants.data is not none }}"
+            next: Trustee Given
+        default: Report Not Found
+
+      - name: Trustee Given
+        type: decision
+        conditions:
+          - display: no trustee named
+            when: "{{ vars.trustee | length == 0 }}"
+            next: Summarize Audit
+          - display: add a grant for a check
+            when: "{{ vars.action == 'add' }}"
+            next: Approve Add
+        # Both branches write change_text, read by the summary.
+        default: Approve Removal
+
+      - name: Approve Add
+        type: manual_input
+        title: "Add {{ vars.permission }} for {{ vars.trustee }} on {{ vars.identity }}?"
+        description: "Use this only for a controlled check. Approving adds one grant (no automapping) and reads the grants back."
+        options:
+          - display: Approve
+            primary: true
+            next: Add Grant
+          - display: Cancel
+            next: Summarize Audit
+
+      - name: Add Grant
+        type: connector
+        connector: exchange-online-powershell
+        operation: add_mailbox_permission
+        params:
+          identity: "{{ vars.identity }}"
+          trustee: "{{ vars.trustee }}"
+          permission: "{{ vars.permission }}"
+        ignore_errors: true
+        next: Record Add
+
+      - name: Record Add
+        type: set_variable
+        vars:
+          change_text: "added {{ vars.permission }} for {{ vars.trustee }} (a check). Read back: {{ vars.steps.Add_Grant.data.readBack.fullAccess | default([]) | length }} Full Access and {{ vars.steps.Add_Grant.data.readBack.sendAs | default([]) | length }} Send As grant(s)"
+        next: Summarize Audit
+
+      - name: Approve Removal
+        type: manual_input
+        title: "Remove {{ vars.permission }} for {{ vars.trustee }} on {{ vars.identity }}?"
+        description: "The grants were read first (see the audit step). Approving removes this one grant and reads the grants back."
+        options:
+          - display: Approve
+            primary: true
+            next: Remove Grant
+          - display: Cancel
+            next: Summarize Audit
+
+      - name: Remove Grant
+        type: connector
+        connector: exchange-online-powershell
+        operation: remove_mailbox_permission
+        params:
+          identity: "{{ vars.identity }}"
+          trustee: "{{ vars.trustee }}"
+          permission: "{{ vars.permission }}"
+        ignore_errors: true
+        next: Record Removal
+
+      - name: Record Removal
+        type: set_variable
+        vars:
+          change_text: "removed {{ vars.permission }} for {{ vars.trustee }}. Read back: {{ vars.steps.Remove_Grant.data.readBack.fullAccess | default([]) | length }} Full Access and {{ vars.steps.Remove_Grant.data.readBack.sendAs | default([]) | length }} Send As grant(s) remain"
+        next: Summarize Audit
+
+      - name: Summarize Audit
+        type: set_variable
+        vars:
+          summary: |
+            Permission audit for {{ vars.identity }}.
+            Full Access grants read: {{ vars.steps.Read_Grants.data.fullAccess | default([]) | length }}.
+            Send As grants read: {{ vars.steps.Read_Grants.data.sendAs | default([]) | length }}.
+            Send on Behalf read: {{ vars.steps.Read_Grants.data.sendOnBehalf | default([]) | length }}.
+            Change: {{ vars.change_text }}.
+            Confirm in the Exchange admin center (Recipients, Mailboxes, the mailbox, Delegation) before you close the case.
+        next: End
+
+      - name: Report Not Found
+        type: set_variable
+        vars:
+          summary: "No change made. Permissions could not be read for {{ vars.identity }}. Check the address."
+        next: End
+
+      - name: End
+        type: end
+
+  # ---------------------------------------------------------------------------
+  # Mail flow
+  # ---------------------------------------------------------------------------
+
+  - name: "Exchange: Enable or disable a mail flow rule"
+    description: "Problem: a mail flow (transport) rule must be switched on or off during an incident. This playbook reads the accepted domains and connectors, reads the named rule, asks an analyst to approve, sets the state, and reads the rule back to confirm the state. Refusals: no rule named, the rule is not found, the analyst declines, or the rule already has the requested state."
+    tag: "#Exchange Online"
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: "Exchange: Enable or disable a mail flow rule"
+        requires_record: false
+        inputVariables:
+          - {name: rule, label: "Mail flow rule name", formType: text}
+          - {name: enabled, label: "Set to: enabled or disabled", formType: text}
+        next: Prepare
+
+      - name: Prepare
+        type: set_variable
+        vars:
+          rule: "{{ (vars.input.params.rule or '') | trim }}"
+          want_enabled: "{{ (vars.input.params.enabled or 'disabled') | trim | lower == 'enabled' }}"
+        next: Have Rule
+
+      - name: Have Rule
+        type: decision
+        conditions:
+          - display: rule named
+            when: "{{ vars.rule | length > 0 }}"
+            next: Read Domains
+        default: Report No Rule
+
+      - name: Read Domains
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_accepted_domains
+        params: {}
+        ignore_errors: true
+        next: Read Connectors
+
+      - name: Read Connectors
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_connectors
+        params:
+          direction: both
+        ignore_errors: true
+        next: Read Rule Before
+
+      - name: Read Rule Before
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_transport_rules
+        params:
+          rule: "{{ vars.rule }}"
+        ignore_errors: true
+        next: Rule Found
+
+      - name: Rule Found
+        type: decision
+        conditions:
+          - display: rule found
+            when: "{{ (vars.steps.Read_Rule_Before.data.count | default(0)) > 0 }}"
+            next: Approve Change
+        default: Report Not Found
+
+      - name: Approve Change
+        type: manual_input
+        title: "Set mail flow rule {{ vars.rule }} to {{ 'enabled' if vars.want_enabled else 'disabled' }}?"
+        description: "Current state read first: {{ vars.steps.Read_Rule_Before.data.items[0].State | default('unknown') }}. Approving sets the state and reads the rule back."
+        options:
+          - display: Approve
+            primary: true
+            next: Already Set
+          - display: Cancel
+            next: Report Declined
+
+      - name: Already Set
+        type: decision
+        conditions:
+          - display: already in the requested state
+            when: "{{ (vars.steps.Read_Rule_Before.data.items[0].State | default('') | lower == 'enabled') == vars.want_enabled }}"
+            next: Report Already Set
+        default: Set State
+
+      - name: Set State
+        type: connector
+        connector: exchange-online-powershell
+        operation: set_transport_rule_state
+        params:
+          rule: "{{ vars.rule }}"
+          enabled: "{{ vars.want_enabled }}"
+        ignore_errors: true
+        next: Summarize Rule
+
+      - name: Summarize Rule
+        type: set_variable
+        vars:
+          summary: |
+            Mail flow rule {{ vars.rule }}: state before {{ vars.steps.Read_Rule_Before.data.items[0].State | default('unknown') }}, requested {{ 'enabled' if vars.want_enabled else 'disabled' }}.
+            Read back after the change: {{ vars.steps.Set_State.data.items[0].State | default('not read, check the step error') }}.
+            Accepted domains read: {{ vars.steps.Read_Domains.data.count | default('not read') }}. Connectors read: {{ vars.steps.Read_Connectors.data.count | default('not read') }}.
+            Confirm in the Exchange admin center (Mail flow, Rules) before you close the case.
+        next: End
+
+      - name: Report Already Set
+        type: set_variable
+        vars:
+          summary: "No change made. Rule {{ vars.rule }} is already {{ 'enabled' if vars.want_enabled else 'disabled' }}."
+        next: End
+
+      - name: Report Not Found
+        type: set_variable
+        vars:
+          summary: "No change made. No mail flow rule named {{ vars.rule }} was found."
+        next: End
+
+      - name: Report No Rule
+        type: set_variable
+        vars:
+          summary: "No change made. Give the mail flow rule name."
+        next: End
+
+      - name: Report Declined
+        type: set_variable
+        vars:
+          summary: "No change made to {{ vars.rule }}. The analyst declined."
+        next: End
+
+      - name: End
+        type: end
+
+  # ---------------------------------------------------------------------------
+  # Investigate
+  # ---------------------------------------------------------------------------
+
+  - name: "Exchange: Audit log and mailbox activity for a user"
+    description: "Problem: an investigation needs what one user did in Exchange Online. This playbook reads the mailbox, its activity times and its audit flags, then searches the unified audit log for the user over the window given (default 7 days). Read-only: no change is made. Refusals: mailbox not found, audit logging off for the mailbox, or no events in the window."
+    tag: "#Exchange Online"
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: "Exchange: Audit log and mailbox activity for a user"
+        requires_record: false
+        inputVariables:
+          - {name: identity, label: "User mailbox (email address)", formType: text}
+          - {name: start_date, label: "Start (ISO 8601, optional)", formType: text}
+          - {name: end_date, label: "End (ISO 8601, optional)", formType: text}
+        next: Prepare
+
+      - name: Prepare
+        type: set_variable
+        vars:
+          identity: "{{ vars.input.params.identity | trim }}"
+          start_date: "{{ vars.input.params.start_date or none }}"
+          end_date: "{{ vars.input.params.end_date or none }}"
+        next: Read Mailbox
+
+      - name: Read Mailbox
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_mailbox_statistics
+        params:
+          identity: "{{ vars.identity }}"
+        ignore_errors: true
+        next: Mailbox Found
+
+      - name: Mailbox Found
+        type: decision
+        conditions:
+          - display: statistics read
+            when: "{{ vars.steps.Read_Mailbox.data is defined and vars.steps.Read_Mailbox.data is not none }}"
+            next: Read Audit Flags
+        default: Report Not Found
+
+      - name: Read Audit Flags
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_mailbox_audit_status
+        params:
+          identity: "{{ vars.identity }}"
+        ignore_errors: true
+        next: Search Audit
+
+      - name: Search Audit
+        type: connector
+        connector: exchange-online-powershell
+        operation: search_unified_audit_log
+        params:
+          start_date: "{{ vars.start_date }}"
+          end_date: "{{ vars.end_date }}"
+          users: "{{ vars.identity }}"
+          result_size: 200
+        ignore_errors: true
+        next: Summarize Activity
+
+      - name: Summarize Activity
+        type: set_variable
+        vars:
+          summary: |
+            Activity for {{ vars.identity }} (read only, no change made).
+            Last user action: {{ vars.steps.Read_Mailbox.data.items[0].LastUserActionTime | default('not read') }}. Last logon: {{ vars.steps.Read_Mailbox.data.items[0].LastLogonTime | default('not read') }}.
+            Mailbox audit enabled: {{ vars.steps.Read_Audit_Flags.data.AuditEnabled | default('not read') }}.
+            Unified audit events in the window: {{ vars.steps.Search_Audit.data.count | default('search failed, check the step error') }}.
+        next: End
+
+      - name: Report Not Found
+        type: set_variable
+        vars:
+          summary: "No activity read. Mailbox {{ vars.identity }} was not found. Check the address."
+        next: End
+
+      - name: End
+        type: end
+
+  # ---------------------------------------------------------------------------
+  # Tenant block list
+  # ---------------------------------------------------------------------------
+
+  - name: "Exchange: Block or unblock a sender on the tenant list"
+    description: "Problem: a sender is confirmed malicious and must be blocked tenant-wide, or a block was a mistake. Blocking reads the tenant sender list first and reports already_listed instead of adding a duplicate; it reads the list back after the change. Unblocking asks for approval first. Refusals: already blocked, not on the list, or the analyst declines."
+    tag: "#Exchange Online"
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: "Exchange: Block or unblock a sender on the tenant list"
+        requires_record: false
+        inputVariables:
+          - {name: sender, label: "Sender address", formType: text}
+          - {name: mode, label: "Mode: block or unblock", formType: text}
+          - {name: expiration_days, label: "Block for days (default 30)", formType: text}
+        next: Prepare
+
+      - name: Prepare
+        type: set_variable
+        vars:
+          sender: "{{ vars.input.params.sender | trim }}"
+          mode: "{{ (vars.input.params.mode or 'block') | trim | lower }}"
+          expiration_days: "{{ vars.input.params.expiration_days | default(30) | int }}"
+          change_text: "none"
+        next: Read List
+
+      - name: Read List
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_tenant_block_list
+        params:
+          list_type: Sender
+          entry: "{{ vars.sender }}"
+        ignore_errors: true
+        next: Block Or Unblock
+
+      - name: Block Or Unblock
+        type: decision
+        conditions:
+          - display: unblock
+            when: "{{ vars.mode == 'unblock' }}"
+            next: Approve Unblock
+        default: Block Sender
+
+      - name: Block Sender
+        type: connector
+        connector: exchange-online-powershell
+        operation: block_sender
+        params:
+          sender: "{{ vars.sender }}"
+          expiration_days: "{{ vars.expiration_days }}"
+        ignore_errors: true
+        next: Record Block
+
+      - name: Record Block
+        type: set_variable
+        vars:
+          change_text: "block: {{ vars.steps.Block_Sender.data.status | default('not read, check the step error') }}"
+        next: Summarize Block
+
+      - name: Approve Unblock
+        type: manual_input
+        title: "Unblock {{ vars.sender }} on the tenant list?"
+        description: "Entries found before the change: {{ vars.steps.Read_List.data.count | default(0) }}. Approving removes every tenant sender entry for this address."
+        options:
+          - display: Approve
+            primary: true
+            next: Unblock Sender
+          - display: Cancel
+            next: Report Declined
+
+      - name: Unblock Sender
+        type: connector
+        connector: exchange-online-powershell
+        operation: unblock_sender
+        params:
+          sender: "{{ vars.sender }}"
+        ignore_errors: true
+        next: Record Unblock
+
+      - name: Record Unblock
+        type: set_variable
+        vars:
+          change_text: "unblock: {{ vars.steps.Unblock_Sender.data.status | default('not read, check the step error') }}"
+        next: Summarize Block
+
+      - name: Summarize Block
+        type: set_variable
+        vars:
+          summary: |
+            Tenant sender list for {{ vars.sender }}: {{ vars.steps.Read_List.data.count | default(0) }} entr{{ 'y' if (vars.steps.Read_List.data.count | default(0)) == 1 else 'ies' }} before.
+            Mode {{ vars.mode }}: {{ vars.change_text }}.
+            Block lasts {{ vars.expiration_days }} days unless removed. Confirm in the Microsoft Defender portal (Email and collaboration, Tenant Allow/Block List, Block) before you close the case.
+        next: End
+
+      - name: Report Declined
+        type: set_variable
+        vars:
+          summary: "No change made to {{ vars.sender }}. The analyst declined the unblock."
+        next: End
+
+      - name: End
+        type: end
+
+  # ---------------------------------------------------------------------------
+  # Distribution groups
+  # ---------------------------------------------------------------------------
+
+  - name: "Exchange: Add or remove a distribution group member"
+    description: "Problem: a user must join or leave a distribution group (for example an incident response list). This playbook reads the group and its members, adds or removes the member, and reads the members back to confirm. Removal asks for approval first. Refusals: group not found, member already listed (add), member not listed (remove), or the analyst declines."
+    tag: "#Exchange Online"
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: "Exchange: Add or remove a distribution group member"
+        requires_record: false
+        inputVariables:
+          - {name: group, label: "Distribution group (name or address)", formType: text}
+          - {name: member, label: "Member (email address)", formType: text}
+          - {name: mode, label: "Mode: add or remove", formType: text}
+        next: Prepare
+
+      - name: Prepare
+        type: set_variable
+        vars:
+          group: "{{ vars.input.params.group | trim }}"
+          member: "{{ vars.input.params.member | trim }}"
+          mode: "{{ (vars.input.params.mode or 'add') | trim | lower }}"
+          change_text: "none"
+        next: Read Group
+
+      - name: Read Group
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_distribution_groups
+        params:
+          group: "{{ vars.group }}"
+        ignore_errors: true
+        next: Group Found
+
+      - name: Group Found
+        type: decision
+        conditions:
+          - display: group found
+            when: "{{ (vars.steps.Read_Group.data.count | default(0)) > 0 }}"
+            next: Read Members
+        default: Report Not Found
+
+      - name: Read Members
+        type: connector
+        connector: exchange-online-powershell
+        operation: get_distribution_group_members
+        params:
+          group: "{{ vars.group }}"
+        ignore_errors: true
+        next: Add Or Remove
+
+      - name: Add Or Remove
+        type: decision
+        conditions:
+          - display: remove
+            when: "{{ vars.mode == 'remove' }}"
+            next: Approve Remove
+        default: Add Member
+
+      - name: Add Member
+        type: connector
+        connector: exchange-online-powershell
+        operation: add_distribution_group_member
+        params:
+          group: "{{ vars.group }}"
+          member: "{{ vars.member }}"
+        ignore_errors: true
+        next: Record Add Member
+
+      - name: Record Add Member
+        type: set_variable
+        vars:
+          change_text: "add {{ vars.member }}: member present after the change = {{ vars.steps.Add_Member.data.memberPresent | default('not read, check the step error') }}"
+        next: Summarize Membership
+
+      - name: Approve Remove
+        type: manual_input
+        title: "Remove {{ vars.member }} from {{ vars.group }}?"
+        description: "Members read first: {{ vars.steps.Read_Members.data.count | default(0) }}."
+        options:
+          - display: Approve
+            primary: true
+            next: Remove Member
+          - display: Cancel
+            next: Report Declined
+
+      - name: Remove Member
+        type: connector
+        connector: exchange-online-powershell
+        operation: remove_distribution_group_member
+        params:
+          group: "{{ vars.group }}"
+          member: "{{ vars.member }}"
+        ignore_errors: true
+        next: Record Remove Member
+
+      - name: Record Remove Member
+        type: set_variable
+        vars:
+          change_text: "remove {{ vars.member }}: member present after the change = {{ vars.steps.Remove_Member.data.memberPresent | default('not read, check the step error') }}"
+        next: Summarize Membership
+
+      - name: Summarize Membership
+        type: set_variable
+        vars:
+          summary: |
+            Group {{ vars.steps.Read_Group.data.items[0].DisplayName | default(vars.group) }}: {{ vars.steps.Read_Members.data.count | default('members not read') }} member(s) before the change.
+            Change: {{ vars.change_text }}.
+            Confirm in the Exchange admin center (Groups) before you close the case.
+        next: End
+
+      - name: Report Not Found
+        type: set_variable
+        vars:
+          summary: "No change made. Distribution group {{ vars.group }} was not found."
+        next: End
+
+      - name: Report Declined
+        type: set_variable
+        vars:
+          summary: "No change made. The analyst declined the removal of {{ vars.member }} from {{ vars.group }}."
+        next: End
+
+      - name: End
+        type: end

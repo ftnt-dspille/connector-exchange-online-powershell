@@ -1,0 +1,20 @@
+{
+  "case": "ok-one-enabled",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-5c23d7ce@example.com",
+      "includeHidden": false
+    },
+    "script_contains": "Get-InboxRule -Mailbox $p.identity -IncludeHidden:$p.includeHidden | Select-Object Name, Identity, Enabled, Priority, Description, ForwardTo, ForwardAsAttachmentTo, RedirectTo, DeleteMessage, MoveToFolder, MarkAsRead, From, SubjectContainsWords"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_inbox_rules",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"mockpack-throwaway-inb\",\"Identity\":\"NAMPR03A006.PROD.OUTLOOK.COM/Microsoft Exchange Hosted Organizations/t1c9ad0c2.example.com/47d139cb-9e09-51c0-a3cf-298a78b41c34\\\\5591392733232103425\",\"Enabled\":true,\"Priority\":1,\"Description\":\"If the message:\\r\\n\\tthe message includes specific words in the subject 'mockpack-throwaway-inb'\\r\\nTake the following actions:\\r\\n\\tmark the message as Read\\r\\n\",\"ForwardTo\":null,\"ForwardAsAttachmentTo\":null,\"RedirectTo\":null,\"DeleteMessage\":false,\"MoveToFolder\":null,\"MarkAsRead\":true,\"From\":null,\"SubjectContainsWords\":[\"mockpack-throwaway-inb\"]}]\n"
+  }
+}

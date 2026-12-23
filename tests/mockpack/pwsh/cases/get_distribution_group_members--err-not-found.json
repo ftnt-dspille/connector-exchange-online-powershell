@@ -1,0 +1,19 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "group": "No such group"
+    },
+    "script_contains": "Get-DistributionGroupMember -Identity $p.group -ResultSize Unlimited -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, RecipientTypeDetails"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_distribution_group_members",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mGet-DistributionGroupMember: \u001b[31;1m||The operation couldn't be performed because object 'No such group' couldn't\u001b[0m\n\u001b[31;1m\u001b[31;1mbe found on 'CH8PR03A06DC003.NAMPR03A006.PROD.OUTLOOK.COM'.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

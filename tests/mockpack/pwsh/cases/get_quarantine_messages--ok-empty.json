@@ -1,0 +1,21 @@
+{
+  "case": "ok-empty",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "recipient": "user-e99be4b7@example.com",
+      "resultSize": 50,
+      "sender": null
+    },
+    "script_contains": "$args2 = @{ StartReceivedDate = (ToUtc $p.startDate); EndReceivedDate = (ToUtc $p.endDate); PageSize = $p.resultSize }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_quarantine_messages",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[]\n"
+  }
+}

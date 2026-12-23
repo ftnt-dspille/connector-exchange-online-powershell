@@ -1,0 +1,19 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-e99be4b7@example.com"
+    },
+    "script_contains": "Get-EXOMailboxStatistics -Identity $p.identity | Select-Object DisplayName, ItemCount, @{ n = 'TotalItemSize'; e = { [string]$_.TotalItemSize } }, LastLogonTime, LastUserActionTime"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox_statistics",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"DisplayName\":\"Person A\",\"ItemCount\":332,\"TotalItemSize\":\"13.54 MB (14,200,022 bytes)\",\"LastLogonTime\":null,\"LastUserActionTime\":null}]\n"
+  }
+}

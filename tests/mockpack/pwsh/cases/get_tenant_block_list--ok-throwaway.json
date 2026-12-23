@@ -1,0 +1,20 @@
+{
+  "case": "ok-throwaway",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "entry": null,
+      "listType": "Sender"
+    },
+    "script_contains": "Get-TenantAllowBlockListItems -ListType $p.listType | Where-Object { -not $p.entry -or $_.Value -eq $p.entry } | Select-Object Identity, Value, Action, ListSubType, ExpirationDate, Notes"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_tenant_block_list",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Identity\":\"BLOCKLISTENTRYID00000000000000000001\",\"Value\":\"user-d53721d6@example.com\",\"Action\":\"Block\",\"ListSubType\":\"Tenant\",\"ExpirationDate\":\"1970-01-01T17:07:16Z\",\"Notes\":null}]\n"
+  }
+}

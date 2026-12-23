@@ -1,0 +1,19 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "rule": null
+    },
+    "script_contains": "if ($p.rule) { Get-TransportRule -Identity $p.rule -ErrorAction Stop | Select-Object Name, Identity, State, Priority, Mode, Comments, WhenChanged }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_transport_rules",
+  "provenance": "derived",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"Block external forwarding\",\"Identity\":\"Block external forwarding\",\"State\":\"Enabled\",\"Priority\":0,\"Mode\":\"Enforce\",\"Comments\":\"Reject auto-forwarded mail to external recipients\",\"WhenChanged\":\"1970-01-01T00:00:00Z\"}]\n"
+  }
+}

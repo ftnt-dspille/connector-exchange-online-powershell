@@ -1,0 +1,55 @@
+{
+  "name": "execute_powershell_command err-403 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/adminapi/beta/99053985-3095-5194-bd65-30fa9dcab21c/InvokeCommand"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "The role assigned to application isn't supported in this scenario. Assign an Exchange role (for example Exchange Administrator) to the service principal."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_powershell_command",
+      "case": "err-403",
+      "step": 0,
+      "kind": "error",
+      "provenance": "derived",
+      "auth": true,
+      "api_version": "adminapi/beta",
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "content-type": "application/json",
+          "x-responseformat": "json"
+        },
+        "request_body": {
+          "CmdletInput": {
+            "CmdletName": "Get-Mailbox",
+            "Parameters": {
+              "ResultSize": "1"
+            }
+          }
+        }
+      },
+      "case_meta": {
+        "params": {
+          "powerShellCommand": "Get-Mailbox -ResultSize 1"
+        },
+        "variant": "403",
+        "data_class": "tenant",
+        "note": "DERIVED. The connector runs Connect-ExchangeOnline inside `pwsh` (subprocess.run), so no HTTP passes through the Python process and the recorder cannot capture it. The shapes below are the REST contract the ExchangeOnlineManagement module uses underneath (POST adminapi/beta/<tenant>/InvokeCommand) written from the vendor docs and module behaviour, not recorded. The test tenant app has no Exchange.ManageAsApp role and no certificate, so a live pwsh capture was not possible.",
+        "derived_from": "https://learn.microsoft.com/powershell/exchange/connect-exchange-online-powershell and the Exchange Online REST-based cmdlet transport (InvokeCommand)"
+      }
+    }
+  }
+}

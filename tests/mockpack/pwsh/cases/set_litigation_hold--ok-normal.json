@@ -1,0 +1,21 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "durationDays": 30,
+      "enabled": true,
+      "identity": "user-ec42b029@example.com"
+    },
+    "script_contains": "if ($p.enabled -and $p.durationDays) { Set-Mailbox -Identity $p.identity -LitigationHoldEnabled $true -LitigationHoldDuration $p.durationDays -Confirm:$false | Out-Null }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "set_litigation_hold",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"DisplayName\":\"person-example-8\",\"PrimarySmtpAddress\":\"user-ec42b029@example.com\",\"LitigationHoldEnabled\":true,\"LitigationHoldDuration\":\"30.00:00:00\",\"LitigationHoldDate\":\"1970-01-01T09:50:05-06:00\"}]\n"
+  }
+}

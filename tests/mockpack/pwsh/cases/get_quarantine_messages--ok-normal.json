@@ -1,0 +1,21 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "recipient": "user-e99be4b7@example.com",
+      "resultSize": 50,
+      "sender": null
+    },
+    "script_contains": "$args2 = @{ StartReceivedDate = (ToUtc $p.startDate); EndReceivedDate = (ToUtc $p.endDate); PageSize = $p.resultSize }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_quarantine_messages",
+  "provenance": "derived",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Identity\":\"00000000-0000-5000-8000-000000000002\\\\00000000-0000-5000-8000-000000000003\",\"ReceivedTime\":\"1970-01-01T00:00:00Z\",\"SenderAddress\":\"user-bb000001@example.net\",\"RecipientAddress\":\"user-e99be4b7@example.com\",\"Subject\":\"Invoice overdue\",\"Type\":\"Phish\",\"Direction\":\"Inbound\",\"PolicyType\":\"AntiPhishPolicy\",\"ReleaseStatus\":\"NOTRELEASED\",\"Expires\":\"1970-01-31T00:00:00Z\"}]\n"
+  }
+}

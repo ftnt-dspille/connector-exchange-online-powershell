@@ -1,0 +1,19 @@
+{
+  "case": "ok-after-remove",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "group": "mockpack-throwaway-grp"
+    },
+    "script_contains": "Get-DistributionGroupMember -Identity $p.group -ResultSize Unlimited -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, RecipientTypeDetails"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_distribution_group_members",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[]\n"
+  }
+}

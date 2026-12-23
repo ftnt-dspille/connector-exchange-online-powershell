@@ -1,0 +1,17 @@
+{
+  "case": "err-missing-role",
+  "match": {
+    "command": "Set-Mailbox -Identity 'user-e99be4b7@example.com' -DeliverToMailboxAndForward $false -WhatIf",
+    "global": false,
+    "params": {},
+    "script_contains": ""
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "execute_powershell_command",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mSet-Mailbox: \u001b[31;1mThe term 'Set-Mailbox' is not recognized as a name of a cmdlet, function, script file, or executable program.\u001b[0m\n\u001b[31;1m\u001b[31;1mCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.\u001b[0m\n",
+    "stdout": ""
+  }
+}

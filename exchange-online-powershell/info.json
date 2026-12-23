@@ -1,8 +1,8 @@
 {
     "name": "exchange-online-powershell",
-    "version": "1.0.3",
+    "version": "1.1.0",
     "label": "Exchange Online PowerShell (Certificate Based)",
-    "description": "This connector enables FortiSOAR to integrate with Microsoft Exchange Online using certificate-based authentication. It allows for the automated management and response to Exchange security events.",
+    "description": "Runs typed Exchange Online operations (mailboxes, permissions, forwarding, inbox and mail flow rules, message trace, quarantine, distribution groups, litigation hold, audit log, tenant block list) with certificate-based app sign-in. One free-form PowerShell operation is included and carries a high-risk warning. See README.md for setup and the permission for each operation.",
     "publisher": "Vikas Jha",
     "icon_small_name": "image (2).png",
     "icon_large_name": "image (3).png",
@@ -16,7 +16,7 @@
                 "title": "Tenant ID",
                 "type": "text",
                 "name": "tenantID",
-                "required": true,
+                "required": false,
                 "visible": true,
                 "editable": true,
                 "value": ""
@@ -43,28 +43,328 @@
                 "title": "Organization",
                 "type": "text",
                 "name": "organization",
-                "required": true,
+                "required": false,
                 "visible": true,
                 "editable": true,
                 "value": ""
+            },
+            {
+                "title": "PowerShell Path",
+                "type": "text",
+                "name": "pwshPath",
+                "required": false,
+                "visible": true,
+                "editable": true,
+                "value": "pwsh"
+            },
+            {
+                "title": "PowerShell Module Path",
+                "type": "text",
+                "name": "powershellModulePath",
+                "required": false,
+                "visible": true,
+                "editable": true,
+                "value": ""
+            },
+            {
+                "title": "Timeout (seconds)",
+                "type": "text",
+                "name": "timeoutSeconds",
+                "required": false,
+                "visible": true,
+                "editable": true,
+                "value": "300"
             }
         ]
     },
     "operations": [
         {
-            "title": "Execute PowerShell Command",
-            "operation": "execute_powershell_command",
-            "description": "New-TenantAllowBlockListItems -ListType Sender -Entries \"test@test.com\" -Block",
+            "title": "Get mailbox",
+            "operation": "get_mailbox",
+            "description": "Read one mailbox by identity, or list mailboxes. Read permission: View-Only Recipients.",
             "parameters": [
-                {
-                    "title": "PowerShell Command",
-                    "type": "textarea",
-                    "name": "powerShellCommand",
-                    "required": true,
-                    "visible": true,
-                    "editable": true,
-                    "value": null
-                }
+                {"title": "Identity", "type": "text", "name": "identity", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Result size", "type": "integer", "name": "result_size", "required": false, "visible": true, "editable": true, "value": 50}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get mailbox statistics",
+            "operation": "get_mailbox_statistics",
+            "description": "Item count, size and last logon for one mailbox. Read permission: View-Only Recipients.",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get mailbox permissions",
+            "operation": "get_mailbox_permissions",
+            "description": "Full Access, Send As and Send on Behalf grants on one mailbox. Read permission: View-Only Recipients.",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Add mailbox permission",
+            "operation": "add_mailbox_permission",
+            "description": "Grant Full Access, Send As or Send on Behalf to a trustee, then read the grants back. Write permission: Recipient Management.",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Trustee", "type": "text", "name": "trustee", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Permission", "type": "select", "name": "permission", "required": true, "visible": true, "editable": true, "value": "FullAccess", "options": ["FullAccess", "SendAs", "SendOnBehalf"]}
+            ],
+            "open": false
+        },
+        {
+            "title": "Remove mailbox permission",
+            "operation": "remove_mailbox_permission",
+            "description": "Remove a Full Access, Send As or Send on Behalf grant, then read the grants back. Write permission: Recipient Management.",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Trustee", "type": "text", "name": "trustee", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Permission", "type": "select", "name": "permission", "required": true, "visible": true, "editable": true, "value": "FullAccess", "options": ["FullAccess", "SendAs", "SendOnBehalf"]}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get mailbox forwarding",
+            "operation": "get_mailbox_forwarding",
+            "description": "Forwarding address, SMTP forwarding address and keep-a-copy setting for one mailbox. Read permission: View-Only Recipients.",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Clear mailbox forwarding",
+            "operation": "clear_mailbox_forwarding",
+            "description": "Clear the forwarding address and SMTP forwarding on one mailbox, then read it back. Write permission: Recipient Management.",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get inbox rules",
+            "operation": "get_inbox_rules",
+            "description": "Inbox rules on one mailbox, including forward, redirect and delete actions. Read permission: View-Only Recipients plus Mailbox Import Export or Mail Recipients (inferred; see README).",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Include hidden rules", "type": "checkbox", "name": "include_hidden", "required": false, "visible": true, "editable": true, "value": false}
+            ],
+            "open": false
+        },
+        {
+            "title": "Disable inbox rule",
+            "operation": "disable_inbox_rule",
+            "description": "Disable one inbox rule (by name or identity) and read it back. Write permission: Mail Recipients (inferred).",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Rule name or identity", "type": "text", "name": "rule", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Remove inbox rule",
+            "operation": "remove_inbox_rule",
+            "description": "Delete one inbox rule (by name or identity) and confirm it is gone. Destructive. Write permission: Mail Recipients (inferred).",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Rule name or identity", "type": "text", "name": "rule", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get mail flow rules",
+            "operation": "get_transport_rules",
+            "description": "Mail flow (transport) rules, or one rule by name. Read permission: View-Only Organization Management or Transport Rules role (inferred).",
+            "parameters": [
+                {"title": "Rule name", "type": "text", "name": "rule", "required": false, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Enable or disable mail flow rule",
+            "operation": "set_transport_rule_state",
+            "description": "Enable (checked) or disable (unchecked) one mail flow rule, then read it back. Write permission: Organization Management or Transport Rules (inferred).",
+            "parameters": [
+                {"title": "Rule name", "type": "text", "name": "rule", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Enabled", "type": "checkbox", "name": "enabled", "required": true, "visible": true, "editable": true, "value": true}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get message trace",
+            "operation": "get_message_trace",
+            "description": "Message trace by sender, recipient or message id, for up to 10 days. Empty dates mean the last 2 days. Read permission: View-Only Organization Management or Message Tracking (inferred).",
+            "parameters": [
+                {"title": "Sender", "type": "text", "name": "sender", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Recipient", "type": "text", "name": "recipient", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Message ID", "type": "text", "name": "message_id", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Start date (ISO 8601)", "type": "text", "name": "start_date", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "End date (ISO 8601)", "type": "text", "name": "end_date", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Result size", "type": "integer", "name": "result_size", "required": false, "visible": true, "editable": true, "value": 50}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get quarantined messages",
+            "operation": "get_quarantine_messages",
+            "description": "Quarantined messages by sender or recipient, received in a window of up to 30 days. Empty dates mean the last 7 days. Read permission: Quarantine role (inferred).",
+            "parameters": [
+                {"title": "Sender", "type": "text", "name": "sender", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Recipient", "type": "text", "name": "recipient", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Start date (ISO 8601)", "type": "text", "name": "start_date", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "End date (ISO 8601)", "type": "text", "name": "end_date", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Result size", "type": "integer", "name": "result_size", "required": false, "visible": true, "editable": true, "value": 50}
+            ],
+            "open": false
+        },
+        {
+            "title": "Release quarantined message",
+            "operation": "release_quarantine_message",
+            "description": "Release one quarantined message to all its recipients, then read its status back. Write permission: Quarantine role (inferred).",
+            "parameters": [
+                {"title": "Quarantine message identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Delete quarantined message",
+            "operation": "delete_quarantine_message",
+            "description": "Delete one quarantined message. Destructive. Write permission: Quarantine role (inferred).",
+            "parameters": [
+                {"title": "Quarantine message identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get distribution groups",
+            "operation": "get_distribution_groups",
+            "description": "One distribution group by name or address, or a list. Read permission: View-Only Recipients.",
+            "parameters": [
+                {"title": "Group", "type": "text", "name": "group", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Result size", "type": "integer", "name": "result_size", "required": false, "visible": true, "editable": true, "value": 50}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get distribution group members",
+            "operation": "get_distribution_group_members",
+            "description": "Members of one distribution group. Read permission: View-Only Recipients.",
+            "parameters": [
+                {"title": "Group", "type": "text", "name": "group", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Add distribution group member",
+            "operation": "add_distribution_group_member",
+            "description": "Add a member to a distribution group and confirm it is listed. Write permission: Distribution Groups (inferred).",
+            "parameters": [
+                {"title": "Group", "type": "text", "name": "group", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Member", "type": "text", "name": "member", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Remove distribution group member",
+            "operation": "remove_distribution_group_member",
+            "description": "Remove a member from a distribution group and confirm it is gone. Write permission: Distribution Groups (inferred).",
+            "parameters": [
+                {"title": "Group", "type": "text", "name": "group", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Member", "type": "text", "name": "member", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Set litigation hold",
+            "operation": "set_litigation_hold",
+            "description": "Turn litigation hold on (with an optional duration in days) or off on one mailbox, then read it back. Write permission: Recipient Management (inferred). Purview eDiscovery holds are not covered.",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Enabled", "type": "checkbox", "name": "enabled", "required": true, "visible": true, "editable": true, "value": true},
+                {"title": "Duration (days)", "type": "integer", "name": "duration_days", "required": false, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Search unified audit log",
+            "operation": "search_unified_audit_log",
+            "description": "Unified audit log for a window of up to 180 days, optionally by user and operation. Empty dates mean the last 7 days. Read permission: View-Only Audit Logs (inferred).",
+            "parameters": [
+                {"title": "Start date (ISO 8601)", "type": "text", "name": "start_date", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "End date (ISO 8601)", "type": "text", "name": "end_date", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Users (comma separated)", "type": "text", "name": "users", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Operations (comma separated)", "type": "text", "name": "operations", "required": false, "visible": true, "editable": true, "value": null},
+                {"title": "Result size", "type": "integer", "name": "result_size", "required": false, "visible": true, "editable": true, "value": 100}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get mailbox auditing status",
+            "operation": "get_mailbox_audit_status",
+            "description": "Mailbox audit flags (owner, delegate, admin) and audit log age limit for one mailbox. Read permission: View-Only Recipients (inferred).",
+            "parameters": [
+                {"title": "Identity", "type": "text", "name": "identity", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get tenant allow/block list",
+            "operation": "get_tenant_block_list",
+            "description": "Tenant allow/block list entries for one list type, optionally one value. Read permission: View-Only Organization Management or Security Administrator (inferred).",
+            "parameters": [
+                {"title": "List type", "type": "select", "name": "list_type", "required": true, "visible": true, "editable": true, "value": "Sender", "options": ["Sender", "Url", "FileHash", "IP"]},
+                {"title": "Entry value", "type": "text", "name": "entry", "required": false, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Block sender",
+            "operation": "block_sender",
+            "description": "Add a sender to the tenant block list for N days (default 30). Returns already_listed instead of adding a duplicate. Write permission: Organization Management or Security Administrator (inferred).",
+            "parameters": [
+                {"title": "Sender", "type": "text", "name": "sender", "required": true, "visible": true, "editable": true, "value": null},
+                {"title": "Expires after (days)", "type": "integer", "name": "expiration_days", "required": false, "visible": true, "editable": true, "value": 30}
+            ],
+            "open": false
+        },
+        {
+            "title": "Unblock sender",
+            "operation": "unblock_sender",
+            "description": "Remove a sender from the tenant block list. Returns not_listed when the sender is absent. Destructive. Write permission: Organization Management or Security Administrator (inferred).",
+            "parameters": [
+                {"title": "Sender", "type": "text", "name": "sender", "required": true, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get accepted domains",
+            "operation": "get_accepted_domains",
+            "description": "Accepted domains in the organization, or one domain. Read permission: View-Only Configuration (inferred).",
+            "parameters": [
+                {"title": "Domain", "type": "text", "name": "domain", "required": false, "visible": true, "editable": true, "value": null}
+            ],
+            "open": false
+        },
+        {
+            "title": "Get mail flow connectors",
+            "operation": "get_connectors",
+            "description": "Inbound and outbound connectors. Read permission: View-Only Configuration (inferred).",
+            "parameters": [
+                {"title": "Direction", "type": "select", "name": "direction", "required": false, "visible": true, "editable": true, "value": "both", "options": ["both", "inbound", "outbound"]}
+            ],
+            "open": false
+        },
+        {
+            "title": "Execute PowerShell Command (free-form, high risk)",
+            "operation": "execute_powershell_command",
+            "description": "HIGH RISK. Runs any PowerShell text with the app's Exchange role. Anyone who can run this operation can run any cmdlet that role allows, including destructive ones. Not allow-listed by design. Use a least-privilege role group and never build the text from untrusted alert fields. See README.md.",
+            "parameters": [
+                {"title": "PowerShell Command", "type": "textarea", "name": "powerShellCommand", "required": true, "visible": true, "editable": true, "value": null}
             ],
             "open": false
         }

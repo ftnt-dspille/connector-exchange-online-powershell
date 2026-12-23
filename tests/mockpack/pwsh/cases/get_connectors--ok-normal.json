@@ -1,0 +1,19 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "direction": "both"
+    },
+    "script_contains": "$out = @()"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_connectors",
+  "provenance": "derived",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Direction\":\"inbound\",\"Name\":\"Partner mail gateway\",\"Enabled\":true,\"ConnectorType\":\"Partner\",\"SenderDomains\":[\"smtp:*.partner.example.net;1\"],\"SenderIPAddresses\":[],\"RestrictDomainsToIPAddresses\":false,\"TlsSettings\":\"EncryptionOnly\"},{\"Direction\":\"outbound\",\"Name\":\"Smart host relay\",\"Enabled\":true,\"ConnectorType\":\"Partner\",\"RecipientDomains\":[\"partner.example.net\"],\"SmartHosts\":[\"relay.partner.example.net\"],\"TlsSettings\":\"CertificateValidation\"}]\n"
+  }
+}

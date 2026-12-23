@@ -1,0 +1,21 @@
+{
+  "case": "ok-after-release",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "recipient": "user-5c23d7ce@example.com",
+      "resultSize": 50,
+      "sender": null
+    },
+    "script_contains": "$args2 = @{ StartReceivedDate = (ToUtc $p.startDate); EndReceivedDate = (ToUtc $p.endDate); PageSize = $p.resultSize }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_quarantine_messages",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Identity\":\"c9c1ea5d-41b5-5551-92b7-9c6f0ff3cae3\\\\6b4826af-83db-5631-a6cd-eb73ae58a207\",\"ReceivedTime\":\"1970-01-01T11:19:31.7603478-06:00\",\"SenderAddress\":\"user-5c23d7ce@example.com\",\"RecipientAddress\":[\"user-5c23d7ce@example.com\"],\"Subject\":\"mockpack-throwaway-quarantine 2\",\"Type\":\"Transport rule\",\"Direction\":\"Outbound\",\"PolicyType\":\"ExchangeTransportRule\",\"ReleaseStatus\":\"RELEASED\",\"Expires\":\"1970-01-01T11:19:31.7603478-06:00\"},{\"Identity\":\"c8639cf5-f507-59e0-9afb-8acc07f51d5b\\\\ebf7c9e9-d0da-505e-9f6b-be062874ed5b\",\"ReceivedTime\":\"1970-01-01T11:19:30.5536029-06:00\",\"SenderAddress\":\"user-5c23d7ce@example.com\",\"RecipientAddress\":[\"user-5c23d7ce@example.com\"],\"Subject\":\"mockpack-throwaway-quarantine 1\",\"Type\":\"Transport rule\",\"Direction\":\"Outbound\",\"PolicyType\":\"ExchangeTransportRule\",\"ReleaseStatus\":\"NOTRELEASED\",\"Expires\":\"1970-01-01T11:19:30.5536029-06:00\"}]\n"
+  }
+}

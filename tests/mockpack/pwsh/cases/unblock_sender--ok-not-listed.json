@@ -1,0 +1,19 @@
+{
+  "case": "ok-not-listed",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "sender": "user-fcf763a4@example.com"
+    },
+    "script_contains": "$existing = @(Get-TenantAllowBlockListItems -ListType Sender | Where-Object { $_.Value -eq $p.sender })"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "unblock_sender",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"changed\":false,\"status\":\"not_listed\"}]\n"
+  }
+}

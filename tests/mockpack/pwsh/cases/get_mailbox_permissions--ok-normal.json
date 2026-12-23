@@ -1,0 +1,19 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-e99be4b7@example.com"
+    },
+    "script_contains": "Get-MbxPerms $p.identity"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox_permissions",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"mailbox\":\"user-e99be4b7@example.com\",\"fullAccess\":[],\"sendAs\":[],\"sendOnBehalf\":[]}]\n"
+  }
+}

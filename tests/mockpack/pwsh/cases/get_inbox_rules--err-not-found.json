@@ -1,0 +1,20 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "no.such.mailbox.example",
+      "includeHidden": false
+    },
+    "script_contains": "Get-InboxRule -Mailbox $p.identity -IncludeHidden:$p.includeHidden | Select-Object Name, Identity, Enabled, Priority, Description, ForwardTo, ForwardAsAttachmentTo, RedirectTo, DeleteMessage, MoveToFolder, MarkAsRead, From, SubjectContainsWords"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_inbox_rules",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mGet-InboxRule: \u001b[31;1m||The specified mailbox Identity:\"no.such.mailbox.example\" doesn't exist.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

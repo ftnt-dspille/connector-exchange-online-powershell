@@ -1,0 +1,20 @@
+{
+  "case": "ok-sequence",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "group": "mockpack-throwaway-grp",
+      "member": "user-b67fd928@example.com"
+    },
+    "script_contains": "Add-DistributionGroupMember -Identity $p.group -Member $p.member -Confirm:$false | Out-Null"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "add_distribution_group_member",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"changed\":true,\"memberPresent\":true,\"readBack\":[{\"DisplayName\":\"person-example-8\",\"PrimarySmtpAddress\":\"user-b67fd928@example.com\",\"RecipientTypeDetails\":\"UserMailbox\"}]}]\n"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "case": "ok-nothing-matched",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "3d8b191c-6b81-5aaa-af1a-0618160adf01\\3d8b191c-6b81-5aaa-af1a-0618160adf01"
+    },
+    "script_contains": "$before = @(Get-QuarantineMessage -Identity $p.identity -ErrorAction SilentlyContinue)"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "delete_quarantine_message",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"identity\":\"3d8b191c-6b81-5aaa-af1a-0618160adf01\\\\3d8b191c-6b81-5aaa-af1a-0618160adf01\",\"matchedBefore\":0,\"deleteRequested\":true}]\n"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": "Get-AcceptedDomain | Select-Object Name, DomainName, DomainType",
+    "global": false,
+    "params": {},
+    "script_contains": ""
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "execute_powershell_command",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"tc4a8f665.example.com\",\"DomainName\":\"tc4a8f665.example.com\",\"DomainType\":\"Authoritative\"}]\n"
+  }
+}

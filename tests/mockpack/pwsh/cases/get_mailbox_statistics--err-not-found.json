@@ -1,0 +1,19 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "no.such.mailbox.example"
+    },
+    "script_contains": "Get-EXOMailboxStatistics -Identity $p.identity | Select-Object DisplayName, ItemCount, @{ n = 'TotalItemSize'; e = { [string]$_.TotalItemSize } }, LastLogonTime, LastUserActionTime"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox_statistics",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mGet-EXOMailboxStatistics: \u001b[0m\n\u001b[31;1m\u001b[36;1mLine |\u001b[0m\n\u001b[31;1m\u001b[36;1m\u001b[36;1m  26 | \u001b[0m \u001b[36;1mGet-EXOMailboxStatistics -Identity $p.identity\u001b[0m | Select-Object Displa \u2026\n\u001b[36;1m     | \u001b[31;1m ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n\u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mAn error occurred while processing this request.. {\"error\":{\"code\":\"NotFound\",\"message\":\"Error executing request. The specified mailbox Identity:\\\"no.such.mailbox.example\\\" doesn't exist.\",\"details\":[{\"code\":\"Context\",\"message\":\"Ex41BAF5|Microsoft.Exchange.Configuration.Tasks.ManagementObjectNotFoundException|The specified mailbox Identity:\\\"no.such.mailbox.example\\\" doesn't exist.\",\"target\":\"\"}],\"innererror\":{\"message\":\"Error executing request. The specified mailbox Identity:\\\"no.such.mailbox.example\\\" doesn't exist.\",\"type\":\"Microsoft.Exchange.Admin.OData.Core.ODataServiceException\",\"internalexception\":{\"message\":\"Exception of type 'Microsoft.Exchange.Management.PSDirectInvoke.DirectInvokeCmdletExecutionException' was thrown.\",\"type\":\"Microsoft.Exchange.Management.PSDirectInvoke.DirectInvokeCmdletExecutionException\"}}}}. An error was read from the payload. See the 'Error' property for more details.. \u001b[0m\n",
+    "stdout": ""
+  }
+}

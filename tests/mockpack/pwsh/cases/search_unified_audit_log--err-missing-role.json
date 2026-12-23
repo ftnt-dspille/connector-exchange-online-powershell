@@ -1,0 +1,21 @@
+{
+  "case": "err-missing-role",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "operations": null,
+      "resultSize": 5,
+      "users": null
+    },
+    "script_contains": "$args2 = @{ StartDate = (ToUtc $p.startDate); EndDate = (ToUtc $p.endDate); ResultSize = $p.resultSize }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "search_unified_audit_log",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mSearch-UnifiedAuditLog: \u001b[0m\n\u001b[31;1m\u001b[36;1mLine |\u001b[0m\n\u001b[31;1m\u001b[36;1m\u001b[36;1m  29 | \u001b[0m \u001b[36;1mSearch-UnifiedAuditLog\u001b[0m @args2 | Select-Object CreationDate, UserIds,  \u2026\n\u001b[36;1m     | \u001b[31;1m ~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n\u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mThe term 'Search-UnifiedAuditLog' is not recognized as a name of a cmdlet, function, script file, or executable program.\u001b[0m\n\u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m\u001b[31;1mCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.\u001b[0m\n",
+    "stdout": ""
+  }
+}

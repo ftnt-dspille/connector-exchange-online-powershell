@@ -1,0 +1,20 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "no.such.mailbox.example",
+      "resultSize": 50
+    },
+    "script_contains": "if ($p.identity) { Get-EXOMailbox -Identity $p.identity -Properties ExchangeGuid, ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward, LitigationHoldEnabled, LitigationHoldDuration, LitigationHoldDate, AuditEnabled, AuditLogAgeLimit, AuditAdmin, AuditDelegate, AuditOwner, WhenCreated -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, RecipientTypeDetails, ExchangeGuid, ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward, LitigationHoldEnabled, AuditEnabled, WhenCreated }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mGet-EXOMailbox: \u001b[0m\n\u001b[31;1m\u001b[36;1mLine |\u001b[0m\n\u001b[31;1m\u001b[36;1m\u001b[36;1m  26 | \u001b[0m \u2026 identity) { \u001b[36;1mGet-EXOMailbox -Identity $p.identity -Properties Exchange\u001b[0m \u2026\n\u001b[36;1m     | \u001b[31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n\u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mError while querying REST service. HttpStatusCode=404 ErrorMessage={\"error\":{\"code\":\"NotFound\",\"message\":\"Error executing request. The operation couldn't be performed because object 'no.such.mailbox.example' couldn't be found on 'CH8PR03A06DC003.NAMPR03A006.PROD.OUTLOOK.COM'.\",\"details\":[{\"code\":\"Context\",\"message\":\"Ex6F9304|Microsoft.Exchange.Configuration.Tasks.ManagementObjectNotFoundException|The operation couldn't be performed because object 'no.such.mailbox.example' couldn't be found on 'CH8PR03A06DC003.NAMPR03A006.PROD.OUTLOOK.COM'.\",\"target\":\"\"}],\"innererror\":{\"message\":\"Error executing request. The operation couldn't be performed because object 'no.such.mailbox.example' couldn't be found on 'CH8PR03A06DC003.NAMPR03A006.PROD.OUTLOOK.COM'.\",\"type\":\"Microsoft.Exchange.Admin.OData.Core.ODataServiceException\",\"internalexception\":{\"message\":\"Exception of type 'Microsoft.Exchange.Management.PSDirectInvoke.DirectInvokeCmdletExecutionException' was thrown.\",\"type\":\"Microsoft.Exchange.Management.PSDirectInvoke.DirectInvokeCmdletExecutionException\"}}}}\u001b[0m\n",
+    "stdout": ""
+  }
+}

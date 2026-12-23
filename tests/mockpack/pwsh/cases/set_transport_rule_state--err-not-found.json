@@ -1,0 +1,20 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "enabled": false,
+      "rule": "No such mail flow rule"
+    },
+    "script_contains": "if ($p.enabled) { Enable-TransportRule -Identity $p.rule -Confirm:$false | Out-Null }"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "set_transport_rule_state",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mDisable-TransportRule: \u001b[31;1m||The operation couldn't be performed because object 'No such mail flow rule'\u001b[0m\n\u001b[31;1m\u001b[31;1mcouldn't be found on 'EXAMPLEDC001.EXAMPLE001.PROD.OUTLOOK.COM'.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

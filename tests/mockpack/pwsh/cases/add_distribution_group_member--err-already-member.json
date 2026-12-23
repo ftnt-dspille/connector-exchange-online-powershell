@@ -1,0 +1,20 @@
+{
+  "case": "err-already-member",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "group": "mockpack-throwaway-grp",
+      "member": "user-b67fd928@example.com"
+    },
+    "script_contains": "Add-DistributionGroupMember -Identity $p.group -Member $p.member -Confirm:$false | Out-Null"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "add_distribution_group_member",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mAdd-DistributionGroupMember: \u001b[31;1m||The recipient \"user-b67fd928@example.com\" is already a member of\u001b[0m\n\u001b[31;1m\u001b[31;1mthe group \"mockpack-throwaway-grp\".\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

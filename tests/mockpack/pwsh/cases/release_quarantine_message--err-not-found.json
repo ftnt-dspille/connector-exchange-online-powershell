@@ -1,0 +1,19 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "3d8b191c-6b81-5aaa-af1a-0618160adf01\\3d8b191c-6b81-5aaa-af1a-0618160adf01"
+    },
+    "script_contains": "Release-QuarantineMessage -Identity $p.identity -ReleaseToAll -Confirm:$false | Out-Null"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "release_quarantine_message",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mRelease-QuarantineMessage: \u001b[31;1m||The Hygiene DAL retried a transient condition the maximum number of times.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

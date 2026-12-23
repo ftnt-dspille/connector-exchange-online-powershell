@@ -1,0 +1,19 @@
+{
+  "case": "ok-after-clear",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-5c23d7ce@example.com"
+    },
+    "script_contains": "Get-EXOMailbox -Identity $p.identity -Properties ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox_forwarding",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"DisplayName\":\"person-example-6\",\"PrimarySmtpAddress\":\"user-5c23d7ce@example.com\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":null,\"DeliverToMailboxAndForward\":false}]\n"
+  }
+}

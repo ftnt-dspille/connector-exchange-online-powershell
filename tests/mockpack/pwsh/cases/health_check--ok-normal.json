@@ -1,0 +1,17 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {},
+    "script_contains": "Get-AcceptedDomain | Select-Object -First 1 Name"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "health_check",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Name\":\"tc4a8f665.example.com\"}]\n"
+  }
+}

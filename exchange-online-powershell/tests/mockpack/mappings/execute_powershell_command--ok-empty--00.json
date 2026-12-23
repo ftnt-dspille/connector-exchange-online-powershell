@@ -1,0 +1,53 @@
+{
+  "name": "execute_powershell_command ok-empty step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/adminapi/beta/99053985-3095-5194-bd65-30fa9dcab21c/InvokeCommand"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "@odata.context": "https://outlook.office365.com/adminapi/beta/99053985-3095-5194-bd65-30fa9dcab21c/$metadata#Collection(Microsoft.Exchange.Management.RestApiClient.Entity)",
+      "value": []
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_powershell_command",
+      "case": "ok-empty",
+      "step": 0,
+      "kind": "success",
+      "provenance": "derived",
+      "auth": true,
+      "api_version": "adminapi/beta",
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "content-type": "application/json",
+          "x-responseformat": "json"
+        },
+        "request_body": {
+          "CmdletInput": {
+            "CmdletName": "Get-Mailbox",
+            "Parameters": {
+              "ResultSize": "1"
+            }
+          }
+        }
+      },
+      "case_meta": {
+        "params": {
+          "powerShellCommand": "Get-Mailbox -ResultSize 1"
+        },
+        "variant": "empty",
+        "data_class": "tenant",
+        "note": "DERIVED. The connector runs Connect-ExchangeOnline inside `pwsh` (subprocess.run), so no HTTP passes through the Python process and the recorder cannot capture it. The shapes below are the REST contract the ExchangeOnlineManagement module uses underneath (POST adminapi/beta/<tenant>/InvokeCommand) written from the vendor docs and module behaviour, not recorded. The test tenant app has no Exchange.ManageAsApp role and no certificate, so a live pwsh capture was not possible.",
+        "derived_from": "https://learn.microsoft.com/powershell/exchange/connect-exchange-online-powershell and the Exchange Online REST-based cmdlet transport (InvokeCommand)"
+      }
+    }
+  }
+}

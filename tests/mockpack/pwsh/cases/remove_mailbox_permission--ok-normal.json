@@ -1,0 +1,21 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-e99be4b7@example.com",
+      "permission": "FullAccess",
+      "trustee": "user-ec42b029@example.com"
+    },
+    "script_contains": "switch ($p.permission) {"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "remove_mailbox_permission",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"changed\":true,\"permission\":\"FullAccess\",\"readBack\":{\"mailbox\":\"user-e99be4b7@example.com\",\"fullAccess\":[{\"User\":\"user-ec42b029@example.com\",\"AccessRights\":[\"FullAccess\"]}],\"sendAs\":[],\"sendOnBehalf\":[]}}]\n"
+  }
+}

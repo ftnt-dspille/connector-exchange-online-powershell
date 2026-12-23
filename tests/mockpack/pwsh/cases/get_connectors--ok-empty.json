@@ -1,0 +1,19 @@
+{
+  "case": "ok-empty",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "direction": "both"
+    },
+    "script_contains": "$out = @()"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_connectors",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[]\n"
+  }
+}

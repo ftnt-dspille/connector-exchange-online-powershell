@@ -1,0 +1,19 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "no.such.mailbox.example"
+    },
+    "script_contains": "Get-MbxPerms $p.identity"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox_permissions",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mGet-EXOMailboxPermission: \u001b[0m\n\u001b[31;1m\u001b[36;1mLine |\u001b[0m\n\u001b[31;1m\u001b[36;1m\u001b[36;1m  18 | \u001b[0m \u2026       fullAccess   = @(\u001b[36;1mGet-EXOMailboxPermission -Identity $id\u001b[0m | Where \u2026\n\u001b[36;1m     | \u001b[31;1m                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n\u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mAn error occurred while processing this request.. {\"error\":{\"code\":\"NotFound\",\"message\":\"Error executing request. Couldn't find 'no.such.mailbox.example' as a recipient.\",\"details\":[{\"code\":\"Client\",\"message\":\"ExE610C8|Microsoft.Exchange.Configuration.Tasks.ManagementObjectNotFoundException|Couldn't find 'no.such.mailbox.example' as a recipient.\",\"target\":\"\"}],\"innererror\":{\"message\":\"Error executing request. Couldn't find 'no.such.mailbox.example' as a recipient.\",\"type\":\"Microsoft.Exchange.Admin.OData.Core.ODataServiceException\",\"internalexception\":{\"message\":\"Exception of type 'Microsoft.Exchange.Management.PSDirectInvoke.DirectInvokeCmdletExecutionException' was thrown.\",\"type\":\"Microsoft.Exchange.Management.PSDirectInvoke.DirectInvokeCmdletExecutionException\"}}}}. An error was read from the payload. See the 'Error' property for more details.. \u001b[0m\n",
+    "stdout": ""
+  }
+}

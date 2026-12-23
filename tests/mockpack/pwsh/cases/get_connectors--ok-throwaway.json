@@ -1,0 +1,19 @@
+{
+  "case": "ok-throwaway",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "direction": "both"
+    },
+    "script_contains": "$out = @()"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_connectors",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"Direction\":\"inbound\",\"Name\":\"mockpack-throwaway-inbound\",\"Enabled\":false,\"ConnectorType\":\"Partner\",\"SenderDomains\":[\"smtp:partner.example.net;1\"],\"SenderIPAddresses\":[],\"RestrictDomainsToIPAddresses\":false,\"TlsSettings\":null},{\"Direction\":\"outbound\",\"Name\":\"mockpack-throwaway-outbound\",\"Enabled\":false,\"ConnectorType\":\"Partner\",\"RecipientDomains\":[\"partner.example.net\"],\"SmartHosts\":[],\"TlsSettings\":null}]\n"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "case": "ok-after-unblock",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "entry": null,
+      "listType": "Sender"
+    },
+    "script_contains": "Get-TenantAllowBlockListItems -ListType $p.listType | Where-Object { -not $p.entry -or $_.Value -eq $p.entry } | Select-Object Identity, Value, Action, ListSubType, ExpirationDate, Notes"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_tenant_block_list",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[]\n"
+  }
+}

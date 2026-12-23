@@ -1,0 +1,20 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "group": "mockpack-throwaway-group",
+      "member": "user-ec42b029@example.com"
+    },
+    "script_contains": "Remove-DistributionGroupMember -Identity $p.group -Member $p.member -Confirm:$false | Out-Null"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "remove_distribution_group_member",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"changed\":true,\"memberPresent\":false}]\n"
+  }
+}

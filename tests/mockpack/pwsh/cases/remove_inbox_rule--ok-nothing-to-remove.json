@@ -1,0 +1,20 @@
+{
+  "case": "ok-nothing-to-remove",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-5c23d7ce@example.com",
+      "rule": "No such inbox rule"
+    },
+    "script_contains": "$before = @(Get-InboxRule -Mailbox $p.identity -IncludeHidden | Where-Object { $_.Name -eq $p.rule -or $_.Identity -eq $p.rule })"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "remove_inbox_rule",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"removed\":false,\"reason\":\"no inbox rule with that name or identity\"}]\n"
+  }
+}

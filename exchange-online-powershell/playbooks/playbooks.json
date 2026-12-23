@@ -1,1 +1,4074 @@
-{}
+{
+  "type": "workflow_collections",
+  "macros": [],
+  "exported_tags": [],
+  "data": [
+    {
+      "@type": "WorkflowCollection",
+      "name": "Sample - Exchange Online - 1.1.0",
+      "description": "Use-case playbooks for the Exchange Online PowerShell connector. They cover business email compromise response on one mailbox (hold, forwarding, inbox rules), tracing a message and releasing or deleting it from quarantine, auditing and removing mailbox permissions, enabling or disabling a mail flow rule with a read-back, searching the unified audit log for a user, blocking or unblocking a sender on the tenant list, and managing distribution group members.",
+      "visible": true,
+      "image": null,
+      "uuid": "4032fe07-14c3-588c-8a76-25d8b1d455f2",
+      "recordTags": [],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": "Exchange: BEC response on one mailbox",
+          "aliasName": null,
+          "tag": "#Exchange Online",
+          "recordTags": [],
+          "description": "Problem: a mailbox looks compromised (forwarding to an outside address, or a rule that hides or forwards mail). This playbook reads the mailbox first, asks an analyst to approve, places a litigation hold so evidence survives, clears forwarding, disables or removes one named inbox rule, then reads the forwarding and rules back. Refusals: the mailbox is not found, or the analyst does not approve (the playbook then only reports the state it read).",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797598576,
+          "collection": "/api/3/workflow_collections/4032fe07-14c3-588c-8a76-25d8b1d455f2",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/9bbc0d1b-d26c-5170-97ab-6c207a90b328",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "identity",
+                    "label": "Mailbox (email address)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "rule",
+                    "label": "Suspicious inbox rule name (optional)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "rule_action",
+                    "label": "Rule action",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "hold_days",
+                    "label": "Litigation hold days (optional, blank = no end)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Exchange: BEC response on one mailbox",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "e0b33532-664d-5760-84de-1d3abe05d7d2",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "identity": "{{vars.request.data[\"identity\"]}}",
+                      "rule": "{{vars.request.data[\"rule\"]}}",
+                      "rule_action": "{{vars.request.data[\"rule_action\"]}}",
+                      "hold_days": "{{vars.request.data[\"hold_days\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "9bbc0d1b-d26c-5170-97ab-6c207a90b328"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Prepare",
+              "description": null,
+              "arguments": {
+                "identity": "{{ vars.input.params.identity | trim }}",
+                "rule": "{{ (vars.input.params.rule or '') | trim }}",
+                "rule_action": "{{ (vars.input.params.rule_action or 'disable') | trim | lower }}",
+                "hold_days": "{{ vars.input.params.hold_days or '' }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "a9b682d3-ec3f-5a47-882e-ce3e3742ee91"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Mailbox",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_mailbox",
+                "params": {
+                  "identity": "{{ vars.identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get mailbox",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "3659cfae-4bb8-56bb-8f56-399fe42819d7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mailbox Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "mailbox found",
+                    "condition": "{{ (vars.steps.Read_Mailbox.data.count | default(0)) > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/511d776b-a637-56d7-993d-00de38dbb3be",
+                    "step_name": "Read Before"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/92d5da1b-649e-5287-b6b7-57d4c65211e1",
+                    "step_name": "Report Not Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "a3260d24-1094-53b3-90b2-018ab508f6ba"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Before",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_mailbox_forwarding",
+                "params": {
+                  "identity": "{{ vars.identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get mailbox forwarding",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "511d776b-a637-56d7-993d-00de38dbb3be"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Rules Before",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_inbox_rules",
+                "params": {
+                  "identity": "{{ vars.identity }}",
+                  "include_hidden": true
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get inbox rules",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "d2d98e84-454f-5fc2-898c-5df1d5719200"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Response",
+              "description": "Forwarding and inbox rules were read before any change (see the summary of the read steps). Approving places a litigation hold, clears any forwarding and changes the named inbox rule, if one was given.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Approve BEC response on {{ vars.identity }}?",
+                    "description": "Forwarding and inbox rules were read before any change (see the summary of the read steps). Approving places a litigation hold, clears any forwarding and changes the named inbox rule, if one was given.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/a0f844e0-52e8-50fb-9045-243b814f75fd"
+                    },
+                    {
+                      "option": "Cancel",
+                      "step_iri": "/api/3/workflow_steps/8781b4cf-e57b-5323-a5ef-9a4cadc24037"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "743d3404-7d7e-5fcc-b9df-d680c67ebb19"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Place Hold",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "set_litigation_hold",
+                "params": {
+                  "identity": "{{ vars.identity }}",
+                  "enabled": true,
+                  "duration_days": "{{ vars.hold_days if vars.hold_days else none }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Set litigation hold",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "a0f844e0-52e8-50fb-9045-243b814f75fd"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Clear Forwarding",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "clear_mailbox_forwarding",
+                "params": {
+                  "identity": "{{ vars.identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Clear mailbox forwarding",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c4736bff-86ed-54a8-8716-0855d798f686"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Rule Needed",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "a rule was named",
+                    "condition": "{{ vars.rule | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/658927e5-9573-5baf-a929-3f02b9ca0b84",
+                    "step_name": "Rule Action"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/b084aacb-0344-5416-afef-325d6eba4949",
+                    "step_name": "Read After"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "b48099c8-a413-5fe5-9314-891c252722cf"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Rule Action",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "remove the rule",
+                    "condition": "{{ vars.rule_action == 'remove' }}",
+                    "step_iri": "/api/3/workflow_steps/717c9bf3-9ad2-58dd-b49c-3fd761faefca",
+                    "step_name": "Remove Rule"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/08434a0e-a2da-5ece-bbb3-b1443f9a52a3",
+                    "step_name": "Disable Rule"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1420",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "658927e5-9573-5baf-a929-3f02b9ca0b84"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Disable Rule",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "disable_inbox_rule",
+                "params": {
+                  "identity": "{{ vars.identity }}",
+                  "rule": "{{ vars.rule }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Disable inbox rule",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1550",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "08434a0e-a2da-5ece-bbb3-b1443f9a52a3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Remove Rule",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "remove_inbox_rule",
+                "params": {
+                  "identity": "{{ vars.identity }}",
+                  "rule": "{{ vars.rule }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Remove inbox rule",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1550",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "717c9bf3-9ad2-58dd-b49c-3fd761faefca"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read After",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_mailbox_forwarding",
+                "params": {
+                  "identity": "{{ vars.identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get mailbox forwarding",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1680",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "b084aacb-0344-5416-afef-325d6eba4949"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Rules After",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_inbox_rules",
+                "params": {
+                  "identity": "{{ vars.identity }}",
+                  "include_hidden": true
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get inbox rules",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1810",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "1cdf46ce-5da4-538a-a7a2-2058a63b3937"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarize",
+              "description": null,
+              "arguments": {
+                "summary": "BEC response on {{ vars.identity }}.\nForwarding before: {{ vars.steps.Read_Before.data.items | default([]) | length }} record(s) read; after the change it reads: {{ vars.steps.Read_After.data.items | default([]) | length }} record(s).\nInbox rules before: {{ vars.steps.Read_Rules_Before.data.count | default('not read') }}; after: {{ vars.steps.Read_Rules_After.data.count | default('not read') }}.\nLitigation hold: {{ 'placed' if vars.steps.Place_Hold.data is defined and vars.steps.Place_Hold.data is not none else 'NOT placed, check the step error' }}.\nRule action: {{ (vars.rule_action ~ ' on rule ' ~ vars.rule) if vars.rule | length > 0 else 'none (no rule was named)' }}.\nCheck the Exchange admin center for the mailbox before you close the incident.\n"
+              },
+              "status": null,
+              "top": "1940",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c580c56e-b65a-51c3-9439-805da2ae211e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Not Found",
+              "description": null,
+              "arguments": {
+                "summary": "No change made. Mailbox {{ vars.identity }} was not found in the tenant. Check the address and run again."
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "92d5da1b-649e-5287-b6b7-57d4c65211e1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Declined",
+              "description": null,
+              "arguments": {
+                "summary": "No change made to {{ vars.identity }}. The analyst declined the BEC response."
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "8781b4cf-e57b-5323-a5ef-9a4cadc24037"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "2070",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "3d15fdd4-3670-5871-9984-aa2460a75380"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Prepare",
+              "targetStep": "/api/3/workflow_steps/a9b682d3-ec3f-5a47-882e-ce3e3742ee91",
+              "sourceStep": "/api/3/workflow_steps/9bbc0d1b-d26c-5170-97ab-6c207a90b328",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "20825c1a-399b-5c03-b861-00c0df9dadc5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Prepare -> Read Mailbox",
+              "targetStep": "/api/3/workflow_steps/3659cfae-4bb8-56bb-8f56-399fe42819d7",
+              "sourceStep": "/api/3/workflow_steps/a9b682d3-ec3f-5a47-882e-ce3e3742ee91",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "90fbea3d-098a-528a-b651-8b2c9b16ba5f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Mailbox -> Mailbox Found",
+              "targetStep": "/api/3/workflow_steps/a3260d24-1094-53b3-90b2-018ab508f6ba",
+              "sourceStep": "/api/3/workflow_steps/3659cfae-4bb8-56bb-8f56-399fe42819d7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a964a833-a3f5-5289-ab21-edef8632c45a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mailbox Found -> Read Before",
+              "targetStep": "/api/3/workflow_steps/511d776b-a637-56d7-993d-00de38dbb3be",
+              "sourceStep": "/api/3/workflow_steps/a3260d24-1094-53b3-90b2-018ab508f6ba",
+              "label": "mailbox found",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "679f79d4-9ff7-5de9-a9cb-9c4c11381cfd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mailbox Found -> Report Not Found",
+              "targetStep": "/api/3/workflow_steps/92d5da1b-649e-5287-b6b7-57d4c65211e1",
+              "sourceStep": "/api/3/workflow_steps/a3260d24-1094-53b3-90b2-018ab508f6ba",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0c67c8bb-9897-53e1-8526-d39e60ec124b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Before -> Read Rules Before",
+              "targetStep": "/api/3/workflow_steps/d2d98e84-454f-5fc2-898c-5df1d5719200",
+              "sourceStep": "/api/3/workflow_steps/511d776b-a637-56d7-993d-00de38dbb3be",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f9bfa817-5d73-5953-bfaa-cb7145ba1e46"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Rules Before -> Approve Response",
+              "targetStep": "/api/3/workflow_steps/743d3404-7d7e-5fcc-b9df-d680c67ebb19",
+              "sourceStep": "/api/3/workflow_steps/d2d98e84-454f-5fc2-898c-5df1d5719200",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "38e7361c-3bd3-50fd-bb9f-c505b66f0576"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Response -> Place Hold",
+              "targetStep": "/api/3/workflow_steps/a0f844e0-52e8-50fb-9045-243b814f75fd",
+              "sourceStep": "/api/3/workflow_steps/743d3404-7d7e-5fcc-b9df-d680c67ebb19",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a4bcfcdd-91c2-5ed2-8e61-27591e9a7023"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Response -> Report Declined",
+              "targetStep": "/api/3/workflow_steps/8781b4cf-e57b-5323-a5ef-9a4cadc24037",
+              "sourceStep": "/api/3/workflow_steps/743d3404-7d7e-5fcc-b9df-d680c67ebb19",
+              "label": "Cancel",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "65c83be0-e418-5ad6-bcc0-80fc4f888f44"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Place Hold -> Clear Forwarding",
+              "targetStep": "/api/3/workflow_steps/c4736bff-86ed-54a8-8716-0855d798f686",
+              "sourceStep": "/api/3/workflow_steps/a0f844e0-52e8-50fb-9045-243b814f75fd",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "17d91c89-f133-5f4a-8962-6548fc212c65"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Clear Forwarding -> Rule Needed",
+              "targetStep": "/api/3/workflow_steps/b48099c8-a413-5fe5-9314-891c252722cf",
+              "sourceStep": "/api/3/workflow_steps/c4736bff-86ed-54a8-8716-0855d798f686",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "536dbd39-90eb-57a6-a756-754c1b0abd1a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Rule Needed -> Rule Action",
+              "targetStep": "/api/3/workflow_steps/658927e5-9573-5baf-a929-3f02b9ca0b84",
+              "sourceStep": "/api/3/workflow_steps/b48099c8-a413-5fe5-9314-891c252722cf",
+              "label": "a rule was named",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e400e842-ed4b-5a73-87e1-7c393b541eed"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Rule Needed -> Read After",
+              "targetStep": "/api/3/workflow_steps/b084aacb-0344-5416-afef-325d6eba4949",
+              "sourceStep": "/api/3/workflow_steps/b48099c8-a413-5fe5-9314-891c252722cf",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c002c9ef-13d5-5f5c-a0c2-55eacc023000"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Rule Action -> Remove Rule",
+              "targetStep": "/api/3/workflow_steps/717c9bf3-9ad2-58dd-b49c-3fd761faefca",
+              "sourceStep": "/api/3/workflow_steps/658927e5-9573-5baf-a929-3f02b9ca0b84",
+              "label": "remove the rule",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0428cac0-b0b3-5d98-aa25-308cf9e7f6b5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Rule Action -> Disable Rule",
+              "targetStep": "/api/3/workflow_steps/08434a0e-a2da-5ece-bbb3-b1443f9a52a3",
+              "sourceStep": "/api/3/workflow_steps/658927e5-9573-5baf-a929-3f02b9ca0b84",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "058a4ce4-6322-50f9-aad2-2462b7aef7d0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Disable Rule -> Read After",
+              "targetStep": "/api/3/workflow_steps/b084aacb-0344-5416-afef-325d6eba4949",
+              "sourceStep": "/api/3/workflow_steps/08434a0e-a2da-5ece-bbb3-b1443f9a52a3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ec9c95ff-f7af-52ad-bcad-642b3f73ae45"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Remove Rule -> Read After",
+              "targetStep": "/api/3/workflow_steps/b084aacb-0344-5416-afef-325d6eba4949",
+              "sourceStep": "/api/3/workflow_steps/717c9bf3-9ad2-58dd-b49c-3fd761faefca",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "66cad325-3cfd-521b-86a0-022267dda44e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read After -> Read Rules After",
+              "targetStep": "/api/3/workflow_steps/1cdf46ce-5da4-538a-a7a2-2058a63b3937",
+              "sourceStep": "/api/3/workflow_steps/b084aacb-0344-5416-afef-325d6eba4949",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "69f4672a-0900-534b-bf0d-c499c5857606"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Rules After -> Summarize",
+              "targetStep": "/api/3/workflow_steps/c580c56e-b65a-51c3-9439-805da2ae211e",
+              "sourceStep": "/api/3/workflow_steps/1cdf46ce-5da4-538a-a7a2-2058a63b3937",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "27b33280-42c4-54d8-b562-56fd568a22c6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarize -> End",
+              "targetStep": "/api/3/workflow_steps/3d15fdd4-3670-5871-9984-aa2460a75380",
+              "sourceStep": "/api/3/workflow_steps/c580c56e-b65a-51c3-9439-805da2ae211e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f05d617b-7baa-5dd3-aee9-8a5a115e062f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Not Found -> End",
+              "targetStep": "/api/3/workflow_steps/3d15fdd4-3670-5871-9984-aa2460a75380",
+              "sourceStep": "/api/3/workflow_steps/92d5da1b-649e-5287-b6b7-57d4c65211e1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8cdb0a75-896a-56b1-af7d-730defc2b3f5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Declined -> End",
+              "targetStep": "/api/3/workflow_steps/3d15fdd4-3670-5871-9984-aa2460a75380",
+              "sourceStep": "/api/3/workflow_steps/8781b4cf-e57b-5323-a5ef-9a4cadc24037",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b843bc63-2677-5266-a839-faeac51b3031"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "6f014aaa-20ac-55e2-8fc6-655b350b7ca7",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Exchange: Trace a message and act on quarantine",
+          "aliasName": null,
+          "tag": "#Exchange Online",
+          "recordTags": [],
+          "description": "Problem: a user reports a message that never arrived, or a sender is reported as phishing. This playbook runs a message trace for the sender and recipient over the last two days, lists the matching quarantined messages, then releases or deletes the quarantined copy the analyst chooses. Refusals: no sender or recipient given, nothing in the trace or quarantine, or the analyst declines the action.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797598576,
+          "collection": "/api/3/workflow_collections/4032fe07-14c3-588c-8a76-25d8b1d455f2",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/a124fbad-a86b-546a-8e33-66338a1a0b16",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "sender",
+                    "label": "Sender address",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "recipient",
+                    "label": "Recipient address",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "quarantine_action",
+                    "label": "Quarantine action: none, release or delete",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Exchange: Trace a message and act on quarantine",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "44eace74-2c25-5aaa-adc2-b6bc7e999908",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "sender": "{{vars.request.data[\"sender\"]}}",
+                      "recipient": "{{vars.request.data[\"recipient\"]}}",
+                      "quarantine_action": "{{vars.request.data[\"quarantine_action\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "a124fbad-a86b-546a-8e33-66338a1a0b16"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Prepare",
+              "description": null,
+              "arguments": {
+                "sender": "{{ (vars.input.params.sender or '') | trim }}",
+                "recipient": "{{ (vars.input.params.recipient or '') | trim }}",
+                "quarantine_action": "{{ (vars.input.params.quarantine_action or 'none') | trim | lower }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "446052dc-4755-5109-9b70-560162505ced"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Have Address",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "sender or recipient given",
+                    "condition": "{{ (vars.sender | length + vars.recipient | length) > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/6e2398ae-af24-5baa-a6ae-33ba313f4a85",
+                    "step_name": "Trace"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/6c26374a-7e24-5364-893e-5503be7b5c6a",
+                    "step_name": "Report No Address"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "165345a6-665f-5084-8ba9-30689656b3bb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Trace",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_message_trace",
+                "params": {
+                  "sender": "{{ vars.sender if vars.sender else none }}",
+                  "recipient": "{{ vars.recipient if vars.recipient else none }}",
+                  "result_size": 100
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get message trace",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "6e2398ae-af24-5baa-a6ae-33ba313f4a85"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Quarantine",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_quarantine_messages",
+                "params": {
+                  "sender": "{{ vars.sender if vars.sender else none }}",
+                  "recipient": "{{ vars.recipient if vars.recipient else none }}",
+                  "result_size": 50
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get quarantined messages",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "8f7d2847-06d9-5105-98c6-e9c977412161"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Quarantined Any",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "quarantine has messages",
+                    "condition": "{{ (vars.steps.Quarantine.data.count | default(0)) > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/bdb71b5e-c3d9-5abb-b2a8-b60f7bf87833",
+                    "step_name": "Action Wanted"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/c5c18bfd-5dd2-5160-be9d-3477add8d823",
+                    "step_name": "Summarize Trace"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "08aa23f7-46f7-5de8-8d69-1a2253a915dd"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Action Wanted",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "release",
+                    "condition": "{{ vars.quarantine_action == 'release' or vars.quarantine_action == 'delete' }}",
+                    "step_iri": "/api/3/workflow_steps/4e6b8474-6a3e-54ed-8fc7-a28f98344886",
+                    "step_name": "Approve Action"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/c5c18bfd-5dd2-5160-be9d-3477add8d823",
+                    "step_name": "Summarize Trace"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "bdb71b5e-c3d9-5abb-b2a8-b60f7bf87833"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Action",
+              "description": "The first quarantined message is the one acted on. Release sends it to all its recipients; delete removes it for good.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "{{ vars.quarantine_action | capitalize }} {{ vars.steps.Quarantine.data.count }} quarantined message(s)?",
+                    "description": "The first quarantined message is the one acted on. Release sends it to all its recipients; delete removes it for good.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/25bd404c-7ecd-5ebb-82c5-a46d9fdd8d90"
+                    },
+                    {
+                      "option": "Cancel",
+                      "step_iri": "/api/3/workflow_steps/592ab539-0eac-58a0-8302-33b477afca70"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "4e6b8474-6a3e-54ed-8fc7-a28f98344886"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Pick Action",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "delete it",
+                    "condition": "{{ vars.quarantine_action == 'delete' }}",
+                    "step_iri": "/api/3/workflow_steps/9aadc8dc-9fbd-5707-9226-8600dc0e9605",
+                    "step_name": "Delete Quarantined"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/f93af885-414f-5441-a254-00bb6196a577",
+                    "step_name": "Release Quarantined"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "25bd404c-7ecd-5ebb-82c5-a46d9fdd8d90"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Release Quarantined",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "release_quarantine_message",
+                "params": {
+                  "identity": "{{ vars.steps.Quarantine.data.items[0].Identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Release quarantined message",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f93af885-414f-5441-a254-00bb6196a577"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Delete Quarantined",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "delete_quarantine_message",
+                "params": {
+                  "identity": "{{ vars.steps.Quarantine.data.items[0].Identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Delete quarantined message",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "9aadc8dc-9fbd-5707-9226-8600dc0e9605"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarize Trace",
+              "description": null,
+              "arguments": {
+                "summary": "Message trace for sender {{ vars.sender or 'any' }} to recipient {{ vars.recipient or 'any' }} (last 2 days): {{ vars.steps.Trace.data.count | default('not read') }} event(s).\nQuarantined: {{ vars.steps.Quarantine.data.count | default('not read') }} message(s).\nAction: {{ vars.quarantine_action if vars.quarantine_action in ['release', 'delete'] and vars.steps.Quarantine.data.count | default(0) > 0 else 'none' }}.\nRead the released or deleted message's status in the Microsoft Defender portal (Email and collaboration, Review, Quarantine) before you close the case.\n"
+              },
+              "status": null,
+              "top": "1420",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c5c18bfd-5dd2-5160-be9d-3477add8d823"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report No Address",
+              "description": null,
+              "arguments": {
+                "summary": "No trace run. Give a sender address, a recipient address or both."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "6c26374a-7e24-5364-893e-5503be7b5c6a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Declined",
+              "description": null,
+              "arguments": {
+                "summary": "No quarantine action taken. The analyst declined."
+              },
+              "status": null,
+              "top": "1160",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "592ab539-0eac-58a0-8302-33b477afca70"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1550",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "78dd74c7-8fd9-5c45-9c91-99f5cb10af53"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Prepare",
+              "targetStep": "/api/3/workflow_steps/446052dc-4755-5109-9b70-560162505ced",
+              "sourceStep": "/api/3/workflow_steps/a124fbad-a86b-546a-8e33-66338a1a0b16",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "455e5f4a-7073-5fad-a360-c55362a26b56"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Prepare -> Have Address",
+              "targetStep": "/api/3/workflow_steps/165345a6-665f-5084-8ba9-30689656b3bb",
+              "sourceStep": "/api/3/workflow_steps/446052dc-4755-5109-9b70-560162505ced",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "72868969-5de3-5204-b4c7-38e8be2c146f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Have Address -> Trace",
+              "targetStep": "/api/3/workflow_steps/6e2398ae-af24-5baa-a6ae-33ba313f4a85",
+              "sourceStep": "/api/3/workflow_steps/165345a6-665f-5084-8ba9-30689656b3bb",
+              "label": "sender or recipient given",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "82fe596c-5d8d-5411-9b28-3a11d4cd2ea6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Have Address -> Report No Address",
+              "targetStep": "/api/3/workflow_steps/6c26374a-7e24-5364-893e-5503be7b5c6a",
+              "sourceStep": "/api/3/workflow_steps/165345a6-665f-5084-8ba9-30689656b3bb",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "18696a9e-e9b5-5514-8bab-cfbb57f39387"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Trace -> Quarantine",
+              "targetStep": "/api/3/workflow_steps/8f7d2847-06d9-5105-98c6-e9c977412161",
+              "sourceStep": "/api/3/workflow_steps/6e2398ae-af24-5baa-a6ae-33ba313f4a85",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f0e11509-516b-531b-8e74-e7483395e444"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Quarantine -> Quarantined Any",
+              "targetStep": "/api/3/workflow_steps/08aa23f7-46f7-5de8-8d69-1a2253a915dd",
+              "sourceStep": "/api/3/workflow_steps/8f7d2847-06d9-5105-98c6-e9c977412161",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d524b7c6-32ef-52ea-8d21-38e081a6e36f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Quarantined Any -> Action Wanted",
+              "targetStep": "/api/3/workflow_steps/bdb71b5e-c3d9-5abb-b2a8-b60f7bf87833",
+              "sourceStep": "/api/3/workflow_steps/08aa23f7-46f7-5de8-8d69-1a2253a915dd",
+              "label": "quarantine has messages",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "62de3bcc-a511-5f2e-9ebe-2ecdb918047b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Quarantined Any -> Summarize Trace",
+              "targetStep": "/api/3/workflow_steps/c5c18bfd-5dd2-5160-be9d-3477add8d823",
+              "sourceStep": "/api/3/workflow_steps/08aa23f7-46f7-5de8-8d69-1a2253a915dd",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c39d896b-6102-5126-9175-5dd904a0c83d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Action Wanted -> Approve Action",
+              "targetStep": "/api/3/workflow_steps/4e6b8474-6a3e-54ed-8fc7-a28f98344886",
+              "sourceStep": "/api/3/workflow_steps/bdb71b5e-c3d9-5abb-b2a8-b60f7bf87833",
+              "label": "release",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "869bbcb2-2133-5eb5-a77d-1c3b8ad49631"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Action Wanted -> Summarize Trace",
+              "targetStep": "/api/3/workflow_steps/c5c18bfd-5dd2-5160-be9d-3477add8d823",
+              "sourceStep": "/api/3/workflow_steps/bdb71b5e-c3d9-5abb-b2a8-b60f7bf87833",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "645a2566-655a-5b34-bf95-5ea1814fcc4c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Action -> Pick Action",
+              "targetStep": "/api/3/workflow_steps/25bd404c-7ecd-5ebb-82c5-a46d9fdd8d90",
+              "sourceStep": "/api/3/workflow_steps/4e6b8474-6a3e-54ed-8fc7-a28f98344886",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "48ad2889-9e54-5c72-9016-a55a49cdd7e6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Action -> Report Declined",
+              "targetStep": "/api/3/workflow_steps/592ab539-0eac-58a0-8302-33b477afca70",
+              "sourceStep": "/api/3/workflow_steps/4e6b8474-6a3e-54ed-8fc7-a28f98344886",
+              "label": "Cancel",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4efe3805-d356-5ea6-a9bd-4b64c722f680"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Pick Action -> Delete Quarantined",
+              "targetStep": "/api/3/workflow_steps/9aadc8dc-9fbd-5707-9226-8600dc0e9605",
+              "sourceStep": "/api/3/workflow_steps/25bd404c-7ecd-5ebb-82c5-a46d9fdd8d90",
+              "label": "delete it",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "06b99668-dab1-51ef-8db3-8a73d83e7982"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Pick Action -> Release Quarantined",
+              "targetStep": "/api/3/workflow_steps/f93af885-414f-5441-a254-00bb6196a577",
+              "sourceStep": "/api/3/workflow_steps/25bd404c-7ecd-5ebb-82c5-a46d9fdd8d90",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a999de0a-ce5d-5090-af57-8f231c447b83"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Release Quarantined -> Summarize Trace",
+              "targetStep": "/api/3/workflow_steps/c5c18bfd-5dd2-5160-be9d-3477add8d823",
+              "sourceStep": "/api/3/workflow_steps/f93af885-414f-5441-a254-00bb6196a577",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1789ffaf-9045-5752-9dd1-bd89a83856b1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Delete Quarantined -> Summarize Trace",
+              "targetStep": "/api/3/workflow_steps/c5c18bfd-5dd2-5160-be9d-3477add8d823",
+              "sourceStep": "/api/3/workflow_steps/9aadc8dc-9fbd-5707-9226-8600dc0e9605",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "12e5b849-0ee3-5d22-afe0-5e27ba341de4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarize Trace -> End",
+              "targetStep": "/api/3/workflow_steps/78dd74c7-8fd9-5c45-9c91-99f5cb10af53",
+              "sourceStep": "/api/3/workflow_steps/c5c18bfd-5dd2-5160-be9d-3477add8d823",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c9c19fee-3f62-544c-98d2-58bf2233cd87"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report No Address -> End",
+              "targetStep": "/api/3/workflow_steps/78dd74c7-8fd9-5c45-9c91-99f5cb10af53",
+              "sourceStep": "/api/3/workflow_steps/6c26374a-7e24-5364-893e-5503be7b5c6a",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "24329506-8592-5b78-b11c-9f99701247a0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Declined -> End",
+              "targetStep": "/api/3/workflow_steps/78dd74c7-8fd9-5c45-9c91-99f5cb10af53",
+              "sourceStep": "/api/3/workflow_steps/592ab539-0eac-58a0-8302-33b477afca70",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "edce0715-9336-58f6-a116-76c217f2bacd"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "dbe9137e-3dd5-55a0-b968-691234fb47d9",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Exchange: Audit and remove a mailbox permission",
+          "aliasName": null,
+          "tag": "#Exchange Online",
+          "recordTags": [],
+          "description": "Problem: a shared or user mailbox has a Full Access, Send As or Send on Behalf grant that should not exist. This playbook reads the grants on the mailbox, adds a grant for a trustee only when the analyst asks to add one (for a check), and removes the named trustee's grant after approval. It reads the grants back after each change. Refusals: mailbox not found, no permission named to remove, nothing to remove.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797598576,
+          "collection": "/api/3/workflow_collections/4032fe07-14c3-588c-8a76-25d8b1d455f2",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/839abe36-b718-5543-a2db-e7b3226d3de1",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "identity",
+                    "label": "Mailbox (email address)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "trustee",
+                    "label": "Trustee to remove (email address)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "permission",
+                    "label": "Permission: FullAccess, SendAs or SendOnBehalf",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "action",
+                    "label": "Action: remove (default) or add (for a check)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Exchange: Audit and remove a mailbox permission",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "a3ccfd85-a55d-5d54-a1f5-c0ff594dd42d",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "identity": "{{vars.request.data[\"identity\"]}}",
+                      "trustee": "{{vars.request.data[\"trustee\"]}}",
+                      "permission": "{{vars.request.data[\"permission\"]}}",
+                      "action": "{{vars.request.data[\"action\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "839abe36-b718-5543-a2db-e7b3226d3de1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Prepare",
+              "description": null,
+              "arguments": {
+                "identity": "{{ vars.input.params.identity | trim }}",
+                "trustee": "{{ (vars.input.params.trustee or '') | trim }}",
+                "permission": "{{ (vars.input.params.permission or 'FullAccess') | trim }}",
+                "action": "{{ (vars.input.params.action or 'remove') | trim | lower }}",
+                "change_text": "none"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "a018feb4-7423-5c76-a86e-efd004a903fa"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Grants",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_mailbox_permissions",
+                "params": {
+                  "identity": "{{ vars.identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get mailbox permissions",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f14b6e05-3498-5848-a526-971c9a510417"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Grants Read",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "grants were read",
+                    "condition": "{{ vars.steps.Read_Grants.data is defined and vars.steps.Read_Grants.data is not none }}",
+                    "step_iri": "/api/3/workflow_steps/82f8e3a2-6728-5ede-928f-45462eac663c",
+                    "step_name": "Trustee Given"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/c0064e4a-5f0e-53eb-8cff-3e60a463e8c1",
+                    "step_name": "Report Not Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "f181b7f3-f81c-5b1c-9b07-c176b9993662"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Trustee Given",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "no trustee named",
+                    "condition": "{{ vars.trustee | length == 0 }}",
+                    "step_iri": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439",
+                    "step_name": "Summarize Audit"
+                  },
+                  {
+                    "option": "add a grant for a check",
+                    "condition": "{{ vars.action == 'add' }}",
+                    "step_iri": "/api/3/workflow_steps/36bcc4b7-2463-5c15-b00c-8c4d37864932",
+                    "step_name": "Approve Add"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/cd94817c-6173-5774-8304-6d3eaf277bd3",
+                    "step_name": "Approve Removal"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "82f8e3a2-6728-5ede-928f-45462eac663c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Add",
+              "description": "Use this only for a controlled check. Approving adds one grant (no automapping) and reads the grants back.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Add {{ vars.permission }} for {{ vars.trustee }} on {{ vars.identity }}?",
+                    "description": "Use this only for a controlled check. Approving adds one grant (no automapping) and reads the grants back.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/9cecbf2d-8405-56e8-80d3-c5c6a0389f60"
+                    },
+                    {
+                      "option": "Cancel",
+                      "step_iri": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "36bcc4b7-2463-5c15-b00c-8c4d37864932"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Add Grant",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "add_mailbox_permission",
+                "params": {
+                  "identity": "{{ vars.identity }}",
+                  "trustee": "{{ vars.trustee }}",
+                  "permission": "{{ vars.permission }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Add mailbox permission",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "9cecbf2d-8405-56e8-80d3-c5c6a0389f60"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Add",
+              "description": null,
+              "arguments": {
+                "change_text": "added {{ vars.permission }} for {{ vars.trustee }} (a check). Read back: {{ vars.steps.Add_Grant.data.readBack.fullAccess | default([]) | length }} Full Access and {{ vars.steps.Add_Grant.data.readBack.sendAs | default([]) | length }} Send As grant(s)"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "89dc114b-f9db-5fc4-adbc-7eb4c460df83"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Removal",
+              "description": "The grants were read first (see the audit step). Approving removes this one grant and reads the grants back.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Remove {{ vars.permission }} for {{ vars.trustee }} on {{ vars.identity }}?",
+                    "description": "The grants were read first (see the audit step). Approving removes this one grant and reads the grants back.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/c5d94c8f-e312-58df-a4f7-98f7692fef18"
+                    },
+                    {
+                      "option": "Cancel",
+                      "step_iri": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "cd94817c-6173-5774-8304-6d3eaf277bd3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Remove Grant",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "remove_mailbox_permission",
+                "params": {
+                  "identity": "{{ vars.identity }}",
+                  "trustee": "{{ vars.trustee }}",
+                  "permission": "{{ vars.permission }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Remove mailbox permission",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "900",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c5d94c8f-e312-58df-a4f7-98f7692fef18"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Removal",
+              "description": null,
+              "arguments": {
+                "change_text": "removed {{ vars.permission }} for {{ vars.trustee }}. Read back: {{ vars.steps.Remove_Grant.data.readBack.fullAccess | default([]) | length }} Full Access and {{ vars.steps.Remove_Grant.data.readBack.sendAs | default([]) | length }} Send As grant(s) remain"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "a208fca9-b639-5bd4-b01a-30e42c46fac6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarize Audit",
+              "description": null,
+              "arguments": {
+                "summary": "Permission audit for {{ vars.identity }}.\nFull Access grants read: {{ vars.steps.Read_Grants.data.fullAccess | default([]) | length }}.\nSend As grants read: {{ vars.steps.Read_Grants.data.sendAs | default([]) | length }}.\nSend on Behalf read: {{ vars.steps.Read_Grants.data.sendOnBehalf | default([]) | length }}.\nChange: {{ vars.change_text }}.\nConfirm in the Exchange admin center (Recipients, Mailboxes, the mailbox, Delegation) before you close the case.\n"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "e7c058ba-e849-55a3-aa6a-38b9e3f79439"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Not Found",
+              "description": null,
+              "arguments": {
+                "summary": "No change made. Permissions could not be read for {{ vars.identity }}. Check the address."
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c0064e4a-5f0e-53eb-8cff-3e60a463e8c1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1290",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7139d42c-f473-5b3a-81b7-ef4c0d5bd16f"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Prepare",
+              "targetStep": "/api/3/workflow_steps/a018feb4-7423-5c76-a86e-efd004a903fa",
+              "sourceStep": "/api/3/workflow_steps/839abe36-b718-5543-a2db-e7b3226d3de1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "459ae65e-b94d-5dfc-9d92-c8aea4276ca2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Prepare -> Read Grants",
+              "targetStep": "/api/3/workflow_steps/f14b6e05-3498-5848-a526-971c9a510417",
+              "sourceStep": "/api/3/workflow_steps/a018feb4-7423-5c76-a86e-efd004a903fa",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "86a5bc8d-7f62-55df-a73e-3c89a3b357c2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Grants -> Grants Read",
+              "targetStep": "/api/3/workflow_steps/f181b7f3-f81c-5b1c-9b07-c176b9993662",
+              "sourceStep": "/api/3/workflow_steps/f14b6e05-3498-5848-a526-971c9a510417",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6d421dd5-aef4-5941-9f2c-ce052fbe39bb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Grants Read -> Trustee Given",
+              "targetStep": "/api/3/workflow_steps/82f8e3a2-6728-5ede-928f-45462eac663c",
+              "sourceStep": "/api/3/workflow_steps/f181b7f3-f81c-5b1c-9b07-c176b9993662",
+              "label": "grants were read",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "da237a5f-e2eb-5a40-8edf-c7f258d9937d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Grants Read -> Report Not Found",
+              "targetStep": "/api/3/workflow_steps/c0064e4a-5f0e-53eb-8cff-3e60a463e8c1",
+              "sourceStep": "/api/3/workflow_steps/f181b7f3-f81c-5b1c-9b07-c176b9993662",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "af768370-902e-5186-917e-9b576825dfe0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Trustee Given -> Summarize Audit",
+              "targetStep": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439",
+              "sourceStep": "/api/3/workflow_steps/82f8e3a2-6728-5ede-928f-45462eac663c",
+              "label": "no trustee named",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8638e6e8-86b9-5277-81eb-02eaa8ede903"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Trustee Given -> Approve Add",
+              "targetStep": "/api/3/workflow_steps/36bcc4b7-2463-5c15-b00c-8c4d37864932",
+              "sourceStep": "/api/3/workflow_steps/82f8e3a2-6728-5ede-928f-45462eac663c",
+              "label": "add a grant for a check",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d2e7d3f9-b29b-59cd-966b-944704cd4d5f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Trustee Given -> Approve Removal",
+              "targetStep": "/api/3/workflow_steps/cd94817c-6173-5774-8304-6d3eaf277bd3",
+              "sourceStep": "/api/3/workflow_steps/82f8e3a2-6728-5ede-928f-45462eac663c",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "3b7f46a2-fd52-520e-b292-8fd88ceb9a70"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Add -> Add Grant",
+              "targetStep": "/api/3/workflow_steps/9cecbf2d-8405-56e8-80d3-c5c6a0389f60",
+              "sourceStep": "/api/3/workflow_steps/36bcc4b7-2463-5c15-b00c-8c4d37864932",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1605b546-b3a8-5d4f-8225-b451d26d4acd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Add -> Summarize Audit",
+              "targetStep": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439",
+              "sourceStep": "/api/3/workflow_steps/36bcc4b7-2463-5c15-b00c-8c4d37864932",
+              "label": "Cancel",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b49c5f83-1a3e-5a63-b338-53104a6cb69e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Add Grant -> Record Add",
+              "targetStep": "/api/3/workflow_steps/89dc114b-f9db-5fc4-adbc-7eb4c460df83",
+              "sourceStep": "/api/3/workflow_steps/9cecbf2d-8405-56e8-80d3-c5c6a0389f60",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0f11fccc-46ef-5017-ae6d-2dbcd5ac0c77"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Add -> Summarize Audit",
+              "targetStep": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439",
+              "sourceStep": "/api/3/workflow_steps/89dc114b-f9db-5fc4-adbc-7eb4c460df83",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c3c9abfb-e4e2-5201-af2a-1e14b520bf29"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Removal -> Remove Grant",
+              "targetStep": "/api/3/workflow_steps/c5d94c8f-e312-58df-a4f7-98f7692fef18",
+              "sourceStep": "/api/3/workflow_steps/cd94817c-6173-5774-8304-6d3eaf277bd3",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c24d3f62-7f7a-552b-a287-03c5a9652b88"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Removal -> Summarize Audit",
+              "targetStep": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439",
+              "sourceStep": "/api/3/workflow_steps/cd94817c-6173-5774-8304-6d3eaf277bd3",
+              "label": "Cancel",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c6b93eb2-9199-551d-b2e6-5d13012267a9"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Remove Grant -> Record Removal",
+              "targetStep": "/api/3/workflow_steps/a208fca9-b639-5bd4-b01a-30e42c46fac6",
+              "sourceStep": "/api/3/workflow_steps/c5d94c8f-e312-58df-a4f7-98f7692fef18",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "679b01ee-8299-5713-aee7-40c7518b67af"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Removal -> Summarize Audit",
+              "targetStep": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439",
+              "sourceStep": "/api/3/workflow_steps/a208fca9-b639-5bd4-b01a-30e42c46fac6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ddf383cf-b8a6-5ca0-920d-fdd1ac24e735"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarize Audit -> End",
+              "targetStep": "/api/3/workflow_steps/7139d42c-f473-5b3a-81b7-ef4c0d5bd16f",
+              "sourceStep": "/api/3/workflow_steps/e7c058ba-e849-55a3-aa6a-38b9e3f79439",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6fde99bc-2c05-5def-bcea-54b6f952b78f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Not Found -> End",
+              "targetStep": "/api/3/workflow_steps/7139d42c-f473-5b3a-81b7-ef4c0d5bd16f",
+              "sourceStep": "/api/3/workflow_steps/c0064e4a-5f0e-53eb-8cff-3e60a463e8c1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "811d8b63-c866-5dc3-bc61-f5a9f248d8af"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "f61a2b47-32c4-59e7-80cc-c5aab0e63989",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Exchange: Enable or disable a mail flow rule",
+          "aliasName": null,
+          "tag": "#Exchange Online",
+          "recordTags": [],
+          "description": "Problem: a mail flow (transport) rule must be switched on or off during an incident. This playbook reads the accepted domains and connectors, reads the named rule, asks an analyst to approve, sets the state, and reads the rule back to confirm the state. Refusals: no rule named, the rule is not found, the analyst declines, or the rule already has the requested state.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797598576,
+          "collection": "/api/3/workflow_collections/4032fe07-14c3-588c-8a76-25d8b1d455f2",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/86fa7b4c-d57c-5c93-95cc-170e05b9270d",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "rule",
+                    "label": "Mail flow rule name",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "enabled",
+                    "label": "Set to: enabled or disabled",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Exchange: Enable or disable a mail flow rule",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "cddbac25-7d2b-5457-82b7-42c4e0f53bed",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "rule": "{{vars.request.data[\"rule\"]}}",
+                      "enabled": "{{vars.request.data[\"enabled\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "86fa7b4c-d57c-5c93-95cc-170e05b9270d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Prepare",
+              "description": null,
+              "arguments": {
+                "rule": "{{ (vars.input.params.rule or '') | trim }}",
+                "want_enabled": "{{ (vars.input.params.enabled or 'disabled') | trim | lower == 'enabled' }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "4dd032d4-9cd2-55aa-a95e-73e3146016ac"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Have Rule",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "rule named",
+                    "condition": "{{ vars.rule | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/bbb916df-e2af-5675-bc36-6531538b1a48",
+                    "step_name": "Read Domains"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/768c3139-e72d-57e5-8108-07b2cb1e681f",
+                    "step_name": "Report No Rule"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "de4f6055-a114-5fed-8dd8-858bd86aee57"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Domains",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_accepted_domains",
+                "params": {},
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get accepted domains",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "bbb916df-e2af-5675-bc36-6531538b1a48"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Connectors",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_connectors",
+                "params": {
+                  "direction": "both"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get mail flow connectors",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "b15b694f-0ea9-52b7-98f3-46199b1e7fe6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Rule Before",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_transport_rules",
+                "params": {
+                  "rule": "{{ vars.rule }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get mail flow rules",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5daccec8-a1fa-52b0-ac38-e2ebde268bd8"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Rule Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "rule found",
+                    "condition": "{{ (vars.steps.Read_Rule_Before.data.count | default(0)) > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/a6cddc99-eebf-59f7-8817-7e325e12e2ed",
+                    "step_name": "Approve Change"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/19e8c16f-75f2-5705-88c2-6faee8419f3b",
+                    "step_name": "Report Not Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "d6048a32-a778-5fb3-8cd2-6dadab1bd225"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Change",
+              "description": "Current state read first: {{ vars.steps.Read_Rule_Before.data.items[0].State | default('unknown') }}. Approving sets the state and reads the rule back.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Set mail flow rule {{ vars.rule }} to {{ 'enabled' if vars.want_enabled else 'disabled' }}?",
+                    "description": "Current state read first: {{ vars.steps.Read_Rule_Before.data.items[0].State | default('unknown') }}. Approving sets the state and reads the rule back.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/b0a90685-eb97-5b91-a49e-e7c7b461f1fb"
+                    },
+                    {
+                      "option": "Cancel",
+                      "step_iri": "/api/3/workflow_steps/0b46bdc3-f4fd-5229-a58e-a9437a6bddce"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "a6cddc99-eebf-59f7-8817-7e325e12e2ed"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Already Set",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "already in the requested state",
+                    "condition": "{{ (vars.steps.Read_Rule_Before.data.items[0].State | default('') | lower == 'enabled') == vars.want_enabled }}",
+                    "step_iri": "/api/3/workflow_steps/a15d5366-4d93-57ca-b65b-759a55492a4c",
+                    "step_name": "Report Already Set"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/4ef76d69-eb8d-5e3e-83d4-d709df000882",
+                    "step_name": "Set State"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "b0a90685-eb97-5b91-a49e-e7c7b461f1fb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Set State",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "set_transport_rule_state",
+                "params": {
+                  "rule": "{{ vars.rule }}",
+                  "enabled": "{{ vars.want_enabled }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Enable or disable mail flow rule",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "4ef76d69-eb8d-5e3e-83d4-d709df000882"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarize Rule",
+              "description": null,
+              "arguments": {
+                "summary": "Mail flow rule {{ vars.rule }}: state before {{ vars.steps.Read_Rule_Before.data.items[0].State | default('unknown') }}, requested {{ 'enabled' if vars.want_enabled else 'disabled' }}.\nRead back after the change: {{ vars.steps.Set_State.data.items[0].State | default('not read, check the step error') }}.\nAccepted domains read: {{ vars.steps.Read_Domains.data.count | default('not read') }}. Connectors read: {{ vars.steps.Read_Connectors.data.count | default('not read') }}.\nConfirm in the Exchange admin center (Mail flow, Rules) before you close the case.\n"
+              },
+              "status": null,
+              "top": "1420",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "8e721663-c303-565b-969f-0f789585bc42"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Already Set",
+              "description": null,
+              "arguments": {
+                "summary": "No change made. Rule {{ vars.rule }} is already {{ 'enabled' if vars.want_enabled else 'disabled' }}."
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "a15d5366-4d93-57ca-b65b-759a55492a4c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Not Found",
+              "description": null,
+              "arguments": {
+                "summary": "No change made. No mail flow rule named {{ vars.rule }} was found."
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "19e8c16f-75f2-5705-88c2-6faee8419f3b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report No Rule",
+              "description": null,
+              "arguments": {
+                "summary": "No change made. Give the mail flow rule name."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "768c3139-e72d-57e5-8108-07b2cb1e681f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Declined",
+              "description": null,
+              "arguments": {
+                "summary": "No change made to {{ vars.rule }}. The analyst declined."
+              },
+              "status": null,
+              "top": "1160",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "0b46bdc3-f4fd-5229-a58e-a9437a6bddce"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1550",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "81a168aa-6873-5d7f-9e8c-14baee33837f"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Prepare",
+              "targetStep": "/api/3/workflow_steps/4dd032d4-9cd2-55aa-a95e-73e3146016ac",
+              "sourceStep": "/api/3/workflow_steps/86fa7b4c-d57c-5c93-95cc-170e05b9270d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "52680bb9-b2cf-5903-9718-e2fb6fdcda8d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Prepare -> Have Rule",
+              "targetStep": "/api/3/workflow_steps/de4f6055-a114-5fed-8dd8-858bd86aee57",
+              "sourceStep": "/api/3/workflow_steps/4dd032d4-9cd2-55aa-a95e-73e3146016ac",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "bf07d13d-fb6d-5308-95c5-616630f8a49a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Have Rule -> Read Domains",
+              "targetStep": "/api/3/workflow_steps/bbb916df-e2af-5675-bc36-6531538b1a48",
+              "sourceStep": "/api/3/workflow_steps/de4f6055-a114-5fed-8dd8-858bd86aee57",
+              "label": "rule named",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4463667d-58e8-5554-be06-2d48b96c70c4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Have Rule -> Report No Rule",
+              "targetStep": "/api/3/workflow_steps/768c3139-e72d-57e5-8108-07b2cb1e681f",
+              "sourceStep": "/api/3/workflow_steps/de4f6055-a114-5fed-8dd8-858bd86aee57",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b78c6e5b-b210-57b9-a8fc-9887d5b3fe68"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Domains -> Read Connectors",
+              "targetStep": "/api/3/workflow_steps/b15b694f-0ea9-52b7-98f3-46199b1e7fe6",
+              "sourceStep": "/api/3/workflow_steps/bbb916df-e2af-5675-bc36-6531538b1a48",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "571dfe04-4be7-5a95-aba3-7525a34e97fd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Connectors -> Read Rule Before",
+              "targetStep": "/api/3/workflow_steps/5daccec8-a1fa-52b0-ac38-e2ebde268bd8",
+              "sourceStep": "/api/3/workflow_steps/b15b694f-0ea9-52b7-98f3-46199b1e7fe6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ef705ec3-f792-56b7-be90-8063be7ca9a6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Rule Before -> Rule Found",
+              "targetStep": "/api/3/workflow_steps/d6048a32-a778-5fb3-8cd2-6dadab1bd225",
+              "sourceStep": "/api/3/workflow_steps/5daccec8-a1fa-52b0-ac38-e2ebde268bd8",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "494fde91-8459-563f-9702-06c015aaea3b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Rule Found -> Approve Change",
+              "targetStep": "/api/3/workflow_steps/a6cddc99-eebf-59f7-8817-7e325e12e2ed",
+              "sourceStep": "/api/3/workflow_steps/d6048a32-a778-5fb3-8cd2-6dadab1bd225",
+              "label": "rule found",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "37ddd517-51c1-5b18-af95-7e871be0abcb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Rule Found -> Report Not Found",
+              "targetStep": "/api/3/workflow_steps/19e8c16f-75f2-5705-88c2-6faee8419f3b",
+              "sourceStep": "/api/3/workflow_steps/d6048a32-a778-5fb3-8cd2-6dadab1bd225",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0a7455ec-2a1f-5007-85fb-c31121da541a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Change -> Already Set",
+              "targetStep": "/api/3/workflow_steps/b0a90685-eb97-5b91-a49e-e7c7b461f1fb",
+              "sourceStep": "/api/3/workflow_steps/a6cddc99-eebf-59f7-8817-7e325e12e2ed",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "502ae02f-e69b-511e-ad5c-cc9536fa9b22"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Change -> Report Declined",
+              "targetStep": "/api/3/workflow_steps/0b46bdc3-f4fd-5229-a58e-a9437a6bddce",
+              "sourceStep": "/api/3/workflow_steps/a6cddc99-eebf-59f7-8817-7e325e12e2ed",
+              "label": "Cancel",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "56de4f6a-de55-5ebf-8933-995e3779b901"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Already Set -> Report Already Set",
+              "targetStep": "/api/3/workflow_steps/a15d5366-4d93-57ca-b65b-759a55492a4c",
+              "sourceStep": "/api/3/workflow_steps/b0a90685-eb97-5b91-a49e-e7c7b461f1fb",
+              "label": "already in the requested state",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2d4c4b20-2cb1-5458-9901-32f39b29ad61"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Already Set -> Set State",
+              "targetStep": "/api/3/workflow_steps/4ef76d69-eb8d-5e3e-83d4-d709df000882",
+              "sourceStep": "/api/3/workflow_steps/b0a90685-eb97-5b91-a49e-e7c7b461f1fb",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d043ef55-5faf-5a28-aae6-cd109868a52d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Set State -> Summarize Rule",
+              "targetStep": "/api/3/workflow_steps/8e721663-c303-565b-969f-0f789585bc42",
+              "sourceStep": "/api/3/workflow_steps/4ef76d69-eb8d-5e3e-83d4-d709df000882",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "cbe93d18-bef7-5449-9224-23a80db1c182"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarize Rule -> End",
+              "targetStep": "/api/3/workflow_steps/81a168aa-6873-5d7f-9e8c-14baee33837f",
+              "sourceStep": "/api/3/workflow_steps/8e721663-c303-565b-969f-0f789585bc42",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ea227555-f4bc-5329-a9c6-c63d9ea40a61"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Already Set -> End",
+              "targetStep": "/api/3/workflow_steps/81a168aa-6873-5d7f-9e8c-14baee33837f",
+              "sourceStep": "/api/3/workflow_steps/a15d5366-4d93-57ca-b65b-759a55492a4c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9b6e53d8-f8bd-590c-92e4-7d79662f7da5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Not Found -> End",
+              "targetStep": "/api/3/workflow_steps/81a168aa-6873-5d7f-9e8c-14baee33837f",
+              "sourceStep": "/api/3/workflow_steps/19e8c16f-75f2-5705-88c2-6faee8419f3b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8375414f-e84c-5192-bda6-1c6e3ebd6b9e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report No Rule -> End",
+              "targetStep": "/api/3/workflow_steps/81a168aa-6873-5d7f-9e8c-14baee33837f",
+              "sourceStep": "/api/3/workflow_steps/768c3139-e72d-57e5-8108-07b2cb1e681f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7ba19f14-310b-5641-a74b-356f60218ca9"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Declined -> End",
+              "targetStep": "/api/3/workflow_steps/81a168aa-6873-5d7f-9e8c-14baee33837f",
+              "sourceStep": "/api/3/workflow_steps/0b46bdc3-f4fd-5229-a58e-a9437a6bddce",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f3486eef-1531-544b-adf9-f0f50548b9d9"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "6a5b588e-6a56-5538-b6ff-08b81a0d7579",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Exchange: Audit log and mailbox activity for a user",
+          "aliasName": null,
+          "tag": "#Exchange Online",
+          "recordTags": [],
+          "description": "Problem: an investigation needs what one user did in Exchange Online. This playbook reads the mailbox, its activity times and its audit flags, then searches the unified audit log for the user over the window given (default 7 days). Read-only: no change is made. Refusals: mailbox not found, audit logging off for the mailbox, or no events in the window.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797598576,
+          "collection": "/api/3/workflow_collections/4032fe07-14c3-588c-8a76-25d8b1d455f2",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/32fb1b8a-503c-51d2-8fa9-cae1166fb68a",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "identity",
+                    "label": "User mailbox (email address)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "start_date",
+                    "label": "Start (ISO 8601, optional)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "end_date",
+                    "label": "End (ISO 8601, optional)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Exchange: Audit log and mailbox activity for a user",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "79da6ae5-38d3-5ad3-a9e9-d4e3828c8333",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "identity": "{{vars.request.data[\"identity\"]}}",
+                      "start_date": "{{vars.request.data[\"start_date\"]}}",
+                      "end_date": "{{vars.request.data[\"end_date\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "32fb1b8a-503c-51d2-8fa9-cae1166fb68a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Prepare",
+              "description": null,
+              "arguments": {
+                "identity": "{{ vars.input.params.identity | trim }}",
+                "start_date": "{{ vars.input.params.start_date or none }}",
+                "end_date": "{{ vars.input.params.end_date or none }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "75292a38-99fb-5cde-898f-537adb2b8e22"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Mailbox",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_mailbox_statistics",
+                "params": {
+                  "identity": "{{ vars.identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get mailbox statistics",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c05cf8fc-df17-5861-86dd-ddf33d09db26"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mailbox Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "statistics read",
+                    "condition": "{{ vars.steps.Read_Mailbox.data is defined and vars.steps.Read_Mailbox.data is not none }}",
+                    "step_iri": "/api/3/workflow_steps/45c27725-c374-570f-acdf-6a4cdbc850aa",
+                    "step_name": "Read Audit Flags"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/76abcc4c-fa26-57c6-9aad-468f41167a69",
+                    "step_name": "Report Not Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "4cfbccc1-cb1d-5ded-909a-85ec3c2f5487"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Audit Flags",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_mailbox_audit_status",
+                "params": {
+                  "identity": "{{ vars.identity }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get mailbox auditing status",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "45c27725-c374-570f-acdf-6a4cdbc850aa"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Search Audit",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "search_unified_audit_log",
+                "params": {
+                  "start_date": "{{ vars.start_date }}",
+                  "end_date": "{{ vars.end_date }}",
+                  "users": "{{ vars.identity }}",
+                  "result_size": 200
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Search unified audit log",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "71e3ab5b-75fe-585a-a947-62f0f73d1f13"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarize Activity",
+              "description": null,
+              "arguments": {
+                "summary": "Activity for {{ vars.identity }} (read only, no change made).\nLast user action: {{ vars.steps.Read_Mailbox.data.items[0].LastUserActionTime | default('not read') }}. Last logon: {{ vars.steps.Read_Mailbox.data.items[0].LastLogonTime | default('not read') }}.\nMailbox audit enabled: {{ vars.steps.Read_Audit_Flags.data.AuditEnabled | default('not read') }}.\nUnified audit events in the window: {{ vars.steps.Search_Audit.data.count | default('search failed, check the step error') }}.\n"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "8da00fdf-1066-5c92-a611-6935d0e49d58"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Not Found",
+              "description": null,
+              "arguments": {
+                "summary": "No activity read. Mailbox {{ vars.identity }} was not found. Check the address."
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "76abcc4c-fa26-57c6-9aad-468f41167a69"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "8fa67357-11d3-5a31-a249-ed642f808547"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Prepare",
+              "targetStep": "/api/3/workflow_steps/75292a38-99fb-5cde-898f-537adb2b8e22",
+              "sourceStep": "/api/3/workflow_steps/32fb1b8a-503c-51d2-8fa9-cae1166fb68a",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "98a43261-e40b-567c-9a27-5a4bdebb1a63"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Prepare -> Read Mailbox",
+              "targetStep": "/api/3/workflow_steps/c05cf8fc-df17-5861-86dd-ddf33d09db26",
+              "sourceStep": "/api/3/workflow_steps/75292a38-99fb-5cde-898f-537adb2b8e22",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0527361b-1445-5f93-b9e4-31d6a1e94781"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Mailbox -> Mailbox Found",
+              "targetStep": "/api/3/workflow_steps/4cfbccc1-cb1d-5ded-909a-85ec3c2f5487",
+              "sourceStep": "/api/3/workflow_steps/c05cf8fc-df17-5861-86dd-ddf33d09db26",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "80cfc4e0-5d43-594c-9c5c-5d4d765d8861"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mailbox Found -> Read Audit Flags",
+              "targetStep": "/api/3/workflow_steps/45c27725-c374-570f-acdf-6a4cdbc850aa",
+              "sourceStep": "/api/3/workflow_steps/4cfbccc1-cb1d-5ded-909a-85ec3c2f5487",
+              "label": "statistics read",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "76809c7b-6bc8-58e8-aedd-b5da56153b5f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mailbox Found -> Report Not Found",
+              "targetStep": "/api/3/workflow_steps/76abcc4c-fa26-57c6-9aad-468f41167a69",
+              "sourceStep": "/api/3/workflow_steps/4cfbccc1-cb1d-5ded-909a-85ec3c2f5487",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1aa16b93-05d4-5f88-92bb-b814b2f7508b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Audit Flags -> Search Audit",
+              "targetStep": "/api/3/workflow_steps/71e3ab5b-75fe-585a-a947-62f0f73d1f13",
+              "sourceStep": "/api/3/workflow_steps/45c27725-c374-570f-acdf-6a4cdbc850aa",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "475f3ce1-9447-5d35-bb4f-10736f34277c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Search Audit -> Summarize Activity",
+              "targetStep": "/api/3/workflow_steps/8da00fdf-1066-5c92-a611-6935d0e49d58",
+              "sourceStep": "/api/3/workflow_steps/71e3ab5b-75fe-585a-a947-62f0f73d1f13",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "50d5f19b-6f79-5380-b816-8ab61fe6bf85"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarize Activity -> End",
+              "targetStep": "/api/3/workflow_steps/8fa67357-11d3-5a31-a249-ed642f808547",
+              "sourceStep": "/api/3/workflow_steps/8da00fdf-1066-5c92-a611-6935d0e49d58",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "df98a734-8c84-5fda-a6f8-3a6af4968f31"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Not Found -> End",
+              "targetStep": "/api/3/workflow_steps/8fa67357-11d3-5a31-a249-ed642f808547",
+              "sourceStep": "/api/3/workflow_steps/76abcc4c-fa26-57c6-9aad-468f41167a69",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d24b4844-29ea-5e7d-84e6-cd43de328074"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "8616a4d4-fd00-58b3-a1b0-13e81f5c214a",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Exchange: Block or unblock a sender on the tenant list",
+          "aliasName": null,
+          "tag": "#Exchange Online",
+          "recordTags": [],
+          "description": "Problem: a sender is confirmed malicious and must be blocked tenant-wide, or a block was a mistake. Blocking reads the tenant sender list first and reports already_listed instead of adding a duplicate; it reads the list back after the change. Unblocking asks for approval first. Refusals: already blocked, not on the list, or the analyst declines.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797598576,
+          "collection": "/api/3/workflow_collections/4032fe07-14c3-588c-8a76-25d8b1d455f2",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/cec986d0-58ba-543b-9e81-d21fc9f5b75b",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "sender",
+                    "label": "Sender address",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "mode",
+                    "label": "Mode: block or unblock",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "expiration_days",
+                    "label": "Block for days (default 30)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Exchange: Block or unblock a sender on the tenant list",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "fc693efa-50fd-5b46-b746-70cae656db71",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "sender": "{{vars.request.data[\"sender\"]}}",
+                      "mode": "{{vars.request.data[\"mode\"]}}",
+                      "expiration_days": "{{vars.request.data[\"expiration_days\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "cec986d0-58ba-543b-9e81-d21fc9f5b75b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Prepare",
+              "description": null,
+              "arguments": {
+                "sender": "{{ vars.input.params.sender | trim }}",
+                "mode": "{{ (vars.input.params.mode or 'block') | trim | lower }}",
+                "expiration_days": "{{ vars.input.params.expiration_days | default(30) | int }}",
+                "change_text": "none"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "3dae9734-e41f-5161-9dbe-2b64f14b9c6f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read List",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_tenant_block_list",
+                "params": {
+                  "list_type": "Sender",
+                  "entry": "{{ vars.sender }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get tenant allow/block list",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "9f34e5b1-8de2-5f09-9330-606567d5a541"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Block Or Unblock",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "unblock",
+                    "condition": "{{ vars.mode == 'unblock' }}",
+                    "step_iri": "/api/3/workflow_steps/68965790-3fc1-5acf-8c80-99867ac8ff54",
+                    "step_name": "Approve Unblock"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/2f462119-4e4c-546d-ab7b-e1919ec120cd",
+                    "step_name": "Block Sender"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "f48e213e-9dfb-5e05-9368-27acf4571d64"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Block Sender",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "block_sender",
+                "params": {
+                  "sender": "{{ vars.sender }}",
+                  "expiration_days": "{{ vars.expiration_days }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Block sender",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "2f462119-4e4c-546d-ab7b-e1919ec120cd"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Block",
+              "description": null,
+              "arguments": {
+                "change_text": "block: {{ vars.steps.Block_Sender.data.status | default('not read, check the step error') }}"
+              },
+              "status": null,
+              "top": "770",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "547bf336-e1c7-584a-97ff-18d17c292557"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Unblock",
+              "description": "Entries found before the change: {{ vars.steps.Read_List.data.count | default(0) }}. Approving removes every tenant sender entry for this address.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Unblock {{ vars.sender }} on the tenant list?",
+                    "description": "Entries found before the change: {{ vars.steps.Read_List.data.count | default(0) }}. Approving removes every tenant sender entry for this address.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/e1b16a2a-293f-54ae-ac76-89b348e0ecdb"
+                    },
+                    {
+                      "option": "Cancel",
+                      "step_iri": "/api/3/workflow_steps/7ac424ce-3bf5-5b22-9b97-e738251fb6e2"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "68965790-3fc1-5acf-8c80-99867ac8ff54"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Unblock Sender",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "unblock_sender",
+                "params": {
+                  "sender": "{{ vars.sender }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Unblock sender",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "e1b16a2a-293f-54ae-ac76-89b348e0ecdb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Unblock",
+              "description": null,
+              "arguments": {
+                "change_text": "unblock: {{ vars.steps.Unblock_Sender.data.status | default('not read, check the step error') }}"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "012127f2-9b28-5a7a-85b9-75c73a4586b4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarize Block",
+              "description": null,
+              "arguments": {
+                "summary": "Tenant sender list for {{ vars.sender }}: {{ vars.steps.Read_List.data.count | default(0) }} entr{{ 'y' if (vars.steps.Read_List.data.count | default(0)) == 1 else 'ies' }} before.\nMode {{ vars.mode }}: {{ vars.change_text }}.\nBlock lasts {{ vars.expiration_days }} days unless removed. Confirm in the Microsoft Defender portal (Email and collaboration, Tenant Allow/Block List, Block) before you close the case.\n"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "09a25932-127d-5eb9-9bd1-ea175f433409"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Declined",
+              "description": null,
+              "arguments": {
+                "summary": "No change made to {{ vars.sender }}. The analyst declined the unblock."
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "7ac424ce-3bf5-5b22-9b97-e738251fb6e2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1160",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "1c791f43-312c-53b4-9129-2afc67768e32"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Prepare",
+              "targetStep": "/api/3/workflow_steps/3dae9734-e41f-5161-9dbe-2b64f14b9c6f",
+              "sourceStep": "/api/3/workflow_steps/cec986d0-58ba-543b-9e81-d21fc9f5b75b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8a95d66f-149a-56b7-b9e5-c9cbcf9debde"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Prepare -> Read List",
+              "targetStep": "/api/3/workflow_steps/9f34e5b1-8de2-5f09-9330-606567d5a541",
+              "sourceStep": "/api/3/workflow_steps/3dae9734-e41f-5161-9dbe-2b64f14b9c6f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "06b79794-8b00-537a-81ef-37ce0a99c4af"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read List -> Block Or Unblock",
+              "targetStep": "/api/3/workflow_steps/f48e213e-9dfb-5e05-9368-27acf4571d64",
+              "sourceStep": "/api/3/workflow_steps/9f34e5b1-8de2-5f09-9330-606567d5a541",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "31833f54-a627-53a9-be45-9a7e77dd8fe1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Block Or Unblock -> Approve Unblock",
+              "targetStep": "/api/3/workflow_steps/68965790-3fc1-5acf-8c80-99867ac8ff54",
+              "sourceStep": "/api/3/workflow_steps/f48e213e-9dfb-5e05-9368-27acf4571d64",
+              "label": "unblock",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "42072302-1bfe-5213-970e-f2b3e9c3d56e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Block Or Unblock -> Block Sender",
+              "targetStep": "/api/3/workflow_steps/2f462119-4e4c-546d-ab7b-e1919ec120cd",
+              "sourceStep": "/api/3/workflow_steps/f48e213e-9dfb-5e05-9368-27acf4571d64",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5c38af8a-f391-5113-bb65-cf972264459b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Block Sender -> Record Block",
+              "targetStep": "/api/3/workflow_steps/547bf336-e1c7-584a-97ff-18d17c292557",
+              "sourceStep": "/api/3/workflow_steps/2f462119-4e4c-546d-ab7b-e1919ec120cd",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6c9df030-515d-5ca1-b77f-7b8861d25793"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Block -> Summarize Block",
+              "targetStep": "/api/3/workflow_steps/09a25932-127d-5eb9-9bd1-ea175f433409",
+              "sourceStep": "/api/3/workflow_steps/547bf336-e1c7-584a-97ff-18d17c292557",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b0e3b376-51dc-5209-8d8a-0ce898558280"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Unblock -> Unblock Sender",
+              "targetStep": "/api/3/workflow_steps/e1b16a2a-293f-54ae-ac76-89b348e0ecdb",
+              "sourceStep": "/api/3/workflow_steps/68965790-3fc1-5acf-8c80-99867ac8ff54",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d62e1201-af8b-5600-b493-e55bd5690623"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Unblock -> Report Declined",
+              "targetStep": "/api/3/workflow_steps/7ac424ce-3bf5-5b22-9b97-e738251fb6e2",
+              "sourceStep": "/api/3/workflow_steps/68965790-3fc1-5acf-8c80-99867ac8ff54",
+              "label": "Cancel",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ff208b02-4629-5217-85f2-2c869f0a5052"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Unblock Sender -> Record Unblock",
+              "targetStep": "/api/3/workflow_steps/012127f2-9b28-5a7a-85b9-75c73a4586b4",
+              "sourceStep": "/api/3/workflow_steps/e1b16a2a-293f-54ae-ac76-89b348e0ecdb",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8cf58a32-ca01-56e9-8f93-9a1feafb5dd8"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Unblock -> Summarize Block",
+              "targetStep": "/api/3/workflow_steps/09a25932-127d-5eb9-9bd1-ea175f433409",
+              "sourceStep": "/api/3/workflow_steps/012127f2-9b28-5a7a-85b9-75c73a4586b4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1ab51534-91bf-5e69-a022-7fc7f3ed83a1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarize Block -> End",
+              "targetStep": "/api/3/workflow_steps/1c791f43-312c-53b4-9129-2afc67768e32",
+              "sourceStep": "/api/3/workflow_steps/09a25932-127d-5eb9-9bd1-ea175f433409",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6d81aca5-6880-52ea-bafc-b8646b9d343a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Declined -> End",
+              "targetStep": "/api/3/workflow_steps/1c791f43-312c-53b4-9129-2afc67768e32",
+              "sourceStep": "/api/3/workflow_steps/7ac424ce-3bf5-5b22-9b97-e738251fb6e2",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f2ee7b39-77c4-5df7-811d-c258ef71b210"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "3e87d38b-08df-5326-b25e-aecc2f2407b4",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Exchange: Add or remove a distribution group member",
+          "aliasName": null,
+          "tag": "#Exchange Online",
+          "recordTags": [],
+          "description": "Problem: a user must join or leave a distribution group (for example an incident response list). This playbook reads the group and its members, adds or removes the member, and reads the members back to confirm. Removal asks for approval first. Refusals: group not found, member already listed (add), member not listed (remove), or the analyst declines.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797598576,
+          "collection": "/api/3/workflow_collections/4032fe07-14c3-588c-8a76-25d8b1d455f2",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/fcd2beaf-fe21-5171-b1ea-ea2127c1bed0",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "group",
+                    "label": "Distribution group (name or address)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "member",
+                    "label": "Member (email address)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "mode",
+                    "label": "Mode: add or remove",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Exchange: Add or remove a distribution group member",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "659b730f-f3c4-5482-b430-e024cff225d6",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "group": "{{vars.request.data[\"group\"]}}",
+                      "member": "{{vars.request.data[\"member\"]}}",
+                      "mode": "{{vars.request.data[\"mode\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "fcd2beaf-fe21-5171-b1ea-ea2127c1bed0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Prepare",
+              "description": null,
+              "arguments": {
+                "group": "{{ vars.input.params.group | trim }}",
+                "member": "{{ vars.input.params.member | trim }}",
+                "mode": "{{ (vars.input.params.mode or 'add') | trim | lower }}",
+                "change_text": "none"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "b95684c8-2443-54c8-a648-4d8cf00c8dbe"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Group",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_distribution_groups",
+                "params": {
+                  "group": "{{ vars.group }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get distribution groups",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "03f8c6d9-497c-5b6c-810a-126b5fe21ff7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Group Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "group found",
+                    "condition": "{{ (vars.steps.Read_Group.data.count | default(0)) > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/10b5c572-d410-5adc-9e4b-00e34f5d574c",
+                    "step_name": "Read Members"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/d1c8e17c-9b28-5612-83f0-15fe1c5a9ec1",
+                    "step_name": "Report Not Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "84cf3ada-ac99-5afc-9c44-7445eeb16951"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Members",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "get_distribution_group_members",
+                "params": {
+                  "group": "{{ vars.group }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Get distribution group members",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "10b5c572-d410-5adc-9e4b-00e34f5d574c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Add Or Remove",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "remove",
+                    "condition": "{{ vars.mode == 'remove' }}",
+                    "step_iri": "/api/3/workflow_steps/1536cc35-d426-52aa-af46-fad3206ef8d2",
+                    "step_name": "Approve Remove"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/cf6fefe8-4ebd-5d3d-aad4-dec5b7bc94df",
+                    "step_name": "Add Member"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "83fb9979-a2e4-5fa8-abf7-0320e3bfbcf6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Add Member",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "add_distribution_group_member",
+                "params": {
+                  "group": "{{ vars.group }}",
+                  "member": "{{ vars.member }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Add distribution group member",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "cf6fefe8-4ebd-5d3d-aad4-dec5b7bc94df"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Add Member",
+              "description": null,
+              "arguments": {
+                "change_text": "add {{ vars.member }}: member present after the change = {{ vars.steps.Add_Member.data.memberPresent | default('not read, check the step error') }}"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "1407ed3f-48c4-5d30-9cf0-db75a158fd6d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Remove",
+              "description": "Members read first: {{ vars.steps.Read_Members.data.count | default(0) }}.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Remove {{ vars.member }} from {{ vars.group }}?",
+                    "description": "Members read first: {{ vars.steps.Read_Members.data.count | default(0) }}.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/326ca816-7a99-565a-b912-64109545a4c7"
+                    },
+                    {
+                      "option": "Cancel",
+                      "step_iri": "/api/3/workflow_steps/33c77a5c-d009-5297-8b2d-0ce5d9230409"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "1536cc35-d426-52aa-af46-fad3206ef8d2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Remove Member",
+              "description": null,
+              "arguments": {
+                "connector": "exchange-online-powershell",
+                "operation": "remove_distribution_group_member",
+                "params": {
+                  "group": "{{ vars.group }}",
+                  "member": "{{ vars.member }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Exchange Online PowerShell (Certificate Based)",
+                "operationTitle": "Remove distribution group member",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": "9f9d6a90-619c-4cd6-a89a-0d7151c5e98e"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "326ca816-7a99-565a-b912-64109545a4c7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Remove Member",
+              "description": null,
+              "arguments": {
+                "change_text": "remove {{ vars.member }}: member present after the change = {{ vars.steps.Remove_Member.data.memberPresent | default('not read, check the step error') }}"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "d20734ae-7390-5436-97bd-30ebaab560f9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarize Membership",
+              "description": null,
+              "arguments": {
+                "summary": "Group {{ vars.steps.Read_Group.data.items[0].DisplayName | default(vars.group) }}: {{ vars.steps.Read_Members.data.count | default('members not read') }} member(s) before the change.\nChange: {{ vars.change_text }}.\nConfirm in the Exchange admin center (Groups) before you close the case.\n"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "e185fe21-306d-5cce-9cb7-e786edf4ac02"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Not Found",
+              "description": null,
+              "arguments": {
+                "summary": "No change made. Distribution group {{ vars.group }} was not found."
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "d1c8e17c-9b28-5612-83f0-15fe1c5a9ec1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report Declined",
+              "description": null,
+              "arguments": {
+                "summary": "No change made. The analyst declined the removal of {{ vars.member }} from {{ vars.group }}."
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "33c77a5c-d009-5297-8b2d-0ce5d9230409"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1420",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "94643831-1e3d-57fb-acb1-16fe8e71d9c7"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Prepare",
+              "targetStep": "/api/3/workflow_steps/b95684c8-2443-54c8-a648-4d8cf00c8dbe",
+              "sourceStep": "/api/3/workflow_steps/fcd2beaf-fe21-5171-b1ea-ea2127c1bed0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fbd260c5-b844-5ac0-bd3e-35cb55c4c1ec"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Prepare -> Read Group",
+              "targetStep": "/api/3/workflow_steps/03f8c6d9-497c-5b6c-810a-126b5fe21ff7",
+              "sourceStep": "/api/3/workflow_steps/b95684c8-2443-54c8-a648-4d8cf00c8dbe",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "58046b30-747b-5bc1-8c88-7ab5826013d4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Group -> Group Found",
+              "targetStep": "/api/3/workflow_steps/84cf3ada-ac99-5afc-9c44-7445eeb16951",
+              "sourceStep": "/api/3/workflow_steps/03f8c6d9-497c-5b6c-810a-126b5fe21ff7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "222cb002-fef1-5d82-8f3a-3caea56b4de7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Group Found -> Read Members",
+              "targetStep": "/api/3/workflow_steps/10b5c572-d410-5adc-9e4b-00e34f5d574c",
+              "sourceStep": "/api/3/workflow_steps/84cf3ada-ac99-5afc-9c44-7445eeb16951",
+              "label": "group found",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9a1038da-b708-5e4e-a833-02b0f3d2a736"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Group Found -> Report Not Found",
+              "targetStep": "/api/3/workflow_steps/d1c8e17c-9b28-5612-83f0-15fe1c5a9ec1",
+              "sourceStep": "/api/3/workflow_steps/84cf3ada-ac99-5afc-9c44-7445eeb16951",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f8d7f9a7-2911-5ec6-a5eb-43e62952eaaf"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Members -> Add Or Remove",
+              "targetStep": "/api/3/workflow_steps/83fb9979-a2e4-5fa8-abf7-0320e3bfbcf6",
+              "sourceStep": "/api/3/workflow_steps/10b5c572-d410-5adc-9e4b-00e34f5d574c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "306a1d3c-f59c-5405-9d8d-71ea97be7fc3"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Add Or Remove -> Approve Remove",
+              "targetStep": "/api/3/workflow_steps/1536cc35-d426-52aa-af46-fad3206ef8d2",
+              "sourceStep": "/api/3/workflow_steps/83fb9979-a2e4-5fa8-abf7-0320e3bfbcf6",
+              "label": "remove",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "07de8d7f-1350-5512-8ffc-79b023e98293"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Add Or Remove -> Add Member",
+              "targetStep": "/api/3/workflow_steps/cf6fefe8-4ebd-5d3d-aad4-dec5b7bc94df",
+              "sourceStep": "/api/3/workflow_steps/83fb9979-a2e4-5fa8-abf7-0320e3bfbcf6",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b2e85d7a-41ee-5f19-a961-eb4aadf6dc65"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Add Member -> Record Add Member",
+              "targetStep": "/api/3/workflow_steps/1407ed3f-48c4-5d30-9cf0-db75a158fd6d",
+              "sourceStep": "/api/3/workflow_steps/cf6fefe8-4ebd-5d3d-aad4-dec5b7bc94df",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b3efc63c-cc35-5c78-8bab-0b4f41029582"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Add Member -> Summarize Membership",
+              "targetStep": "/api/3/workflow_steps/e185fe21-306d-5cce-9cb7-e786edf4ac02",
+              "sourceStep": "/api/3/workflow_steps/1407ed3f-48c4-5d30-9cf0-db75a158fd6d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fee445e1-6890-5c10-8d66-120b4a08f5a1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Remove -> Remove Member",
+              "targetStep": "/api/3/workflow_steps/326ca816-7a99-565a-b912-64109545a4c7",
+              "sourceStep": "/api/3/workflow_steps/1536cc35-d426-52aa-af46-fad3206ef8d2",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "84fff431-d895-571f-9332-2f35bdf89623"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Remove -> Report Declined",
+              "targetStep": "/api/3/workflow_steps/33c77a5c-d009-5297-8b2d-0ce5d9230409",
+              "sourceStep": "/api/3/workflow_steps/1536cc35-d426-52aa-af46-fad3206ef8d2",
+              "label": "Cancel",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "95824575-873c-5694-9375-da3a2dda17de"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Remove Member -> Record Remove Member",
+              "targetStep": "/api/3/workflow_steps/d20734ae-7390-5436-97bd-30ebaab560f9",
+              "sourceStep": "/api/3/workflow_steps/326ca816-7a99-565a-b912-64109545a4c7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f8907996-6e81-5555-aca0-6ae84c7fc8cb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Remove Member -> Summarize Membership",
+              "targetStep": "/api/3/workflow_steps/e185fe21-306d-5cce-9cb7-e786edf4ac02",
+              "sourceStep": "/api/3/workflow_steps/d20734ae-7390-5436-97bd-30ebaab560f9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2ae80006-1fce-5d6a-97af-0cfff891c251"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarize Membership -> End",
+              "targetStep": "/api/3/workflow_steps/94643831-1e3d-57fb-acb1-16fe8e71d9c7",
+              "sourceStep": "/api/3/workflow_steps/e185fe21-306d-5cce-9cb7-e786edf4ac02",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "85bdfc97-29d8-5b7c-8493-21be69565ed5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Not Found -> End",
+              "targetStep": "/api/3/workflow_steps/94643831-1e3d-57fb-acb1-16fe8e71d9c7",
+              "sourceStep": "/api/3/workflow_steps/d1c8e17c-9b28-5612-83f0-15fe1c5a9ec1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6387c0a2-9da7-5d2e-aad4-71af8072c7e5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report Declined -> End",
+              "targetStep": "/api/3/workflow_steps/94643831-1e3d-57fb-acb1-16fe8e71d9c7",
+              "sourceStep": "/api/3/workflow_steps/33c77a5c-d009-5297-8b2d-0ce5d9230409",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9b8a0f12-b809-5730-8ab6-c148667f5892"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "d77b876f-6d06-53ea-83c3-8d77ed822919",
+          "owners": [],
+          "isPrivate": false
+        }
+      ]
+    }
+  ]
+}

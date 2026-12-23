@@ -1,0 +1,20 @@
+{
+  "case": "err-not-found",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "user-5c23d7ce@example.com",
+      "rule": "No such inbox rule"
+    },
+    "script_contains": "Disable-InboxRule -Identity $p.rule -Mailbox $p.identity -Confirm:$false | Out-Null"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "disable_inbox_rule",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 1,
+    "stderr": "\u001b[31;1mDisable-InboxRule: \u001b[31;1m||The operation couldn't be performed because object: 'No such inbox rule'\u001b[0m\n\u001b[31;1m\u001b[31;1mcouldn't be found.\u001b[0m\n\u001b[31;1m\u001b[31;1m\u001b[0m\n",
+    "stdout": ""
+  }
+}

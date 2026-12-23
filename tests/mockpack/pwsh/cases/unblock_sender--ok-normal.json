@@ -1,0 +1,19 @@
+{
+  "case": "ok-normal",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "sender": "user-815e4b13@example.com"
+    },
+    "script_contains": "$existing = @(Get-TenantAllowBlockListItems -ListType Sender | Where-Object { $_.Value -eq $p.sender })"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "unblock_sender",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"changed\":true,\"status\":\"unblocked\",\"removedCount\":1,\"remaining\":0}]\n"
+  }
+}

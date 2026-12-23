@@ -1,0 +1,20 @@
+{
+  "case": "ok-already-listed",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "expirationDays": 1,
+      "sender": "user-860803de@example.com"
+    },
+    "script_contains": "$existing = @(Get-TenantAllowBlockListItems -ListType Sender | Where-Object { $_.Value -eq $p.sender })"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "block_sender",
+  "provenance": "recorded",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"changed\":false,\"status\":\"already_listed\",\"entries\":[{\"Identity\":\"BLOCKLISTENTRYID00000000000000000001\",\"Value\":\"user-860803de@example.com\",\"Action\":\"Block\",\"ExpirationDate\":\"1970-01-01T17:17:42Z\"}]}]\n"
+  }
+}

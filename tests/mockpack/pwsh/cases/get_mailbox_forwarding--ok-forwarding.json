@@ -1,0 +1,19 @@
+{
+  "case": "ok-forwarding",
+  "match": {
+    "command": null,
+    "global": false,
+    "params": {
+      "identity": "forwarding.user-e99be4b7@example.com"
+    },
+    "script_contains": "Get-EXOMailbox -Identity $p.identity -Properties ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward -ErrorAction Stop | Select-Object DisplayName, PrimarySmtpAddress, ForwardingAddress, ForwardingSmtpAddress, DeliverToMailboxAndForward"
+  },
+  "module": "ExchangeOnlineManagement 3.11.1",
+  "operation": "get_mailbox_forwarding",
+  "provenance": "derived",
+  "response": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "EXO_RESULT:[{\"DisplayName\":\"Person A\",\"PrimarySmtpAddress\":\"user-e99be4b7@example.com\",\"ForwardingAddress\":null,\"ForwardingSmtpAddress\":\"smtp:drop@mail-sink.example.net\",\"DeliverToMailboxAndForward\":false}]\n"
+  }
+}
