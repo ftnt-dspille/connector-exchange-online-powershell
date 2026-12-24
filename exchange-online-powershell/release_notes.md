@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 1.1.1
 
 - Every operation has a typed input model and a typed output model (`typed/models.py`, needs `pydantic`). The
   input models replace the hand-written validation, so some refusal messages are worded differently.
