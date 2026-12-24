@@ -1,6 +1,6 @@
 {
   "name": "exchange-online-powershell",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "label": "Exchange Online PowerShell (Certificate Based)",
   "description": "Runs typed Exchange Online operations (mailboxes, permissions, forwarding, inbox and mail flow rules, message trace, quarantine, distribution groups, litigation hold, audit log, tenant block list) with certificate-based app sign-in. One free-form PowerShell operation is included and carries a high-risk warning. See README.md for setup and the permission for each operation.",
   "publisher": "Vikas Jha",
